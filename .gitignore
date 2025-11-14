@@ -1,0 +1,43 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+*.log
+
+# ML.NET Models
+*.zip
+*.mlnet
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Outputs
+output/
+*.csv
+database_schema.txt
+claims_insights_report.json
+claims_export_*.csv
+procedure_statistics_*.csv
+
+# Secrets - IMPORTANT: Don't commit passwords!
+appsettings.json
+appsettings.*.json
+secrets.json
+*.key
+connectionstrings.json
+
+# But keep these config templates
+!appsettings.template.json
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,297 @@
+@page "/dashboard"
+@using System.IO
+@using System.Globalization
+@rendermode InteractiveServer
+
+<PageTitle>Claims ML - Dashboard</PageTitle>
+
+<h1>Claims Payment Prediction Dashboard</h1>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📊 Extraction Status</h5>
+                <p class="card-text">
+                    @if (extractionComplete)
+                    {
+                        <span class="badge bg-success">Complete</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">Pending</span>
+                    }
+                </p>
+                <p class="text-muted">@lastExtraction</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">🎯 Fully Paid Claims</h5>
+                <h2 class="text-primary">@fullyPaidClaimsCount.ToString("N0")</h2>
+                <p class="text-muted">Last 18 months</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📦 Line Items</h5>
+                <h2 class="text-info">@lineItemsCount.ToString("N0")</h2>
+                <p class="text-muted">Total extracted</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>🏥 Top Carriers by Volume</h5>
+            </div>
+            <div class="card-body">
+                @if (topCarriers.Any())
+                {
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Carrier</th>
+                                <th class="text-end">Claims</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var carrier in topCarriers.Take(10))
+                            {
+                                <tr>
+                                    <td>@carrier.Name</td>
+                                    <td class="text-end">@carrier.Count.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">No data yet. Run feature extractor first.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>💰 Payment Statistics</h5>
+            </div>
+            <div class="card-body">
+                @if (stats != null)
+                {
+                    <dl class="row">
+                        <dt class="col-sm-8">Avg Insurance Payment:</dt>
+                        <dd class="col-sm-4 text-end">@stats.AvgInsPayment.ToString("C2")</dd>
+
+                        <dt class="col-sm-8">Avg Patient Payment:</dt>
+                        <dd class="col-sm-4 text-end">@stats.AvgPatPayment.ToString("C2")</dd>
+
+                        <dt class="col-sm-8">Avg Payment Variance:</dt>
+                        <dd class="col-sm-4 text-end">@stats.AvgVariance.ToString("C2")</dd>
+
+                        <dt class="col-sm-8">High Variance Count:</dt>
+                        <dd class="col-sm-4 text-end">@stats.HighVarianceCount.ToString("N0")</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted">No statistics yet. Run feature extractor first.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📁 Available Data Files</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    @foreach (var file in dataFiles)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @file.Name
+                            <span>
+                                <span class="badge bg-secondary me-2">@FormatFileSize(file.Size)</span>
+                                <a href="/data-explorer?file=@file.Name" class="btn btn-sm btn-primary">View</a>
+                            </span>
+                        </li>
+                    }
+                </ul>
+                @if (!dataFiles.Any())
+                {
+                    <p class="text-muted">No output files found. Run feature extractor first.</p>
+                    <button class="btn btn-primary" @onclick="RefreshData">Refresh</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool extractionComplete = false;
+    private string lastExtraction = "Never";
+    private int fullyPaidClaimsCount = 0;
+    private int lineItemsCount = 0;
+    private List<CarrierStat> topCarriers = new();
+    private PaymentStats? stats = null;
+    private List<DataFile> dataFiles = new();
+
+    protected override void OnInitialized()
+    {
+        LoadDashboardData();
+    }
+
+    private void LoadDashboardData()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        
+        if (Directory.Exists(outputDir))
+        {
+            // Load data files
+            var csvFiles = Directory.GetFiles(outputDir, "*.csv");
+            foreach (var file in csvFiles)
+            {
+                var fi = new FileInfo(file);
+                dataFiles.Add(new DataFile
+                {
+                    Name = fi.Name,
+                    Size = fi.Length,
+                    ModifiedDate = fi.LastWriteTime
+                });
+
+                if (fi.LastWriteTime > DateTime.Now.AddHours(-24))
+                {
+                    extractionComplete = true;
+                    lastExtraction = fi.LastWriteTime.ToString("g");
+                }
+            }
+
+            // Quick parse for summary stats
+            var claimsFile = csvFiles.FirstOrDefault(f => f.Contains("fully_paid_claims"));
+            if (claimsFile != null)
+            {
+                fullyPaidClaimsCount = File.ReadLines(claimsFile).Count() - 1; // -1 for header
+                LoadTopCarriers(claimsFile);
+            }
+
+            var lineItemsFile = csvFiles.FirstOrDefault(f => f.Contains("line_item_features"));
+            if (lineItemsFile != null)
+            {
+                lineItemsCount = File.ReadLines(lineItemsFile).Count() - 1;
+                LoadPaymentStats(lineItemsFile);
+            }
+        }
+    }
+
+    private void LoadTopCarriers(string filePath)
+    {
+        try
+        {
+            var lines = File.ReadLines(filePath).Skip(1).Take(1000); // Sample
+            var carrierGroups = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 5)
+                .GroupBy(parts => parts[4]) // CarrierName column (0-indexed, column 4)
+                .Select(g => new CarrierStat { Name = g.Key, Count = g.Count() })
+                .OrderByDescending(c => c.Count)
+                .ToList();
+            
+            topCarriers = carrierGroups;
+        }
+        catch { /* Ignore parsing errors */ }
+    }
+
+    private void LoadPaymentStats(string filePath)
+    {
+        try
+        {
+            var lines = File.ReadLines(filePath).Skip(1).Take(1000); // Sample
+            var payments = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 14)
+                .Select(parts => new
+                {
+                    InsPayment = decimal.TryParse(parts[11], out var ins) ? ins : 0,
+                    PatPayment = decimal.TryParse(parts[12], out var pat) ? pat : 0,
+                    Variance = decimal.TryParse(parts[14], out var var) ? var : 0
+                })
+                .ToList();
+
+            if (payments.Any())
+            {
+                stats = new PaymentStats
+                {
+                    AvgInsPayment = payments.Average(p => p.InsPayment),
+                    AvgPatPayment = payments.Average(p => p.PatPayment),
+                    AvgVariance = payments.Average(p => Math.Abs(p.Variance)),
+                    HighVarianceCount = payments.Count(p => Math.Abs(p.Variance) > 50)
+                };
+            }
+        }
+        catch { /* Ignore parsing errors */ }
+    }
+
+    private void RefreshData()
+    {
+        dataFiles.Clear();
+        topCarriers.Clear();
+        stats = null;
+        fullyPaidClaimsCount = 0;
+        lineItemsCount = 0;
+        extractionComplete = false;
+        lastExtraction = "Never";
+        
+        LoadDashboardData();
+        StateHasChanged();
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            len = len / 1024;
+        }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    private class CarrierStat
+    {
+        public string Name { get; set; } = "";
+        public int Count { get; set; }
+    }
+
+    private class PaymentStats
+    {
+        public decimal AvgInsPayment { get; set; }
+        public decimal AvgPatPayment { get; set; }
+        public decimal AvgVariance { get; set; }
+        public int HighVarianceCount { get; set; }
+    }
+
+    private class DataFile
+    {
+        public string Name { get; set; } = "";
+        public long Size { get; set; }
+        public DateTime ModifiedDate { get; set; }
+    }
+}

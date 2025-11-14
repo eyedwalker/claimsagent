@@ -1,0 +1,436 @@
+@page "/office-analysis"
+@using System.IO
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Office & Company Analysis</PageTitle>
+
+<h1>🏢 Office & Company Analysis</h1>
+
+<div class="alert alert-info mt-4">
+    <strong>📊 Hierarchy:</strong> Company → Office → Claims (Company groups multiple offices)
+</div>
+
+<!-- Toggle View -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="btn-group" role="group">
+            <button class="btn @(viewLevel == "company" ? "btn-primary" : "btn-outline-primary")" @onclick="ShowCompanyView">
+                Company Level
+            </button>
+            <button class="btn @(viewLevel == "office" ? "btn-primary" : "btn-outline-primary")" @onclick="ShowOfficeView">
+                Office Level
+            </button>
+            <button class="btn @(viewLevel == "hierarchy" ? "btn-primary" : "btn-outline-primary")" @onclick="ShowHierarchyView">
+                Company-Office Hierarchy
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Companies</h6>
+                <h2 class="text-primary">@totalCompanies</h2>
+                <small class="text-muted">Active companies</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Offices</h6>
+                <h2 class="text-info">@totalOffices</h2>
+                <small class="text-muted">Filing locations</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Avg Offices/Company</h6>
+                <h2 class="text-success">@avgOfficesPerCompany.ToString("F1")</h2>
+                <small class="text-muted">Distribution</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Avg Claims/Office</h6>
+                <h2 class="text-warning">@avgClaimsPerOffice.ToString("F0")</h2>
+                <small class="text-muted">Volume</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (viewLevel == "company")
+{
+    <!-- Company Level View -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>🏢 Top Companies by Claim Volume</h5>
+                    <button class="btn btn-sm btn-secondary" @onclick="LoadData">Refresh</button>
+                </div>
+                <div class="card-body">
+                    @if (companyStats.Any())
+                    {
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Company ID</th>
+                                    <th class="text-end">Offices</th>
+                                    <th class="text-end">Claims</th>
+                                    <th class="text-end">Avg/Office</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int rank = 1;
+                                }
+                                @foreach (var company in companyStats.Take(20))
+                                {
+                                    <tr>
+                                        <td>@rank</td>
+                                        <td><strong>@company.CompanyId</strong></td>
+                                        <td class="text-end">@company.OfficeCount</td>
+                                        <td class="text-end">@company.ClaimCount.ToString("N0")</td>
+                                        <td class="text-end">@company.AvgClaimsPerOffice.ToString("F0")</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => DrillDownCompany(company.CompanyId)">
+                                                View Offices
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    rank++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No company data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>📊 Company Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="companyChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (viewLevel == "office")
+{
+    <!-- Office Level View -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>🏥 Top Offices by Claim Volume</h5>
+                    <div>
+                        <input type="text" class="form-control form-control-sm d-inline-block" style="width: 200px;" 
+                               placeholder="Filter by company..." @bind="companyFilter" @bind:event="oninput" />
+                        <button class="btn btn-sm btn-secondary ms-2" @onclick="ApplyOfficeFilter">Filter</button>
+                        <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="ClearOfficeFilter">Clear</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (filteredOfficeStats.Any())
+                    {
+                        <table class="table table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Office</th>
+                                    <th>Company</th>
+                                    <th class="text-end">Claims</th>
+                                    <th class="text-end">% of Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int officeRank = 1;
+                                    var totalClaims = filteredOfficeStats.Sum(o => o.ClaimCount);
+                                }
+                                @foreach (var office in filteredOfficeStats.Take(50))
+                                {
+                                    var percentage = totalClaims > 0 ? (office.ClaimCount * 100.0) / totalClaims : 0;
+                                    <tr>
+                                        <td>@officeRank</td>
+                                        <td><strong>@office.OfficeNum</strong></td>
+                                        <td>@office.CompanyId</td>
+                                        <td class="text-end">@office.ClaimCount.ToString("N0")</td>
+                                        <td class="text-end">@percentage.ToString("F2")%</td>
+                                    </tr>
+                                    officeRank++;
+                                }
+                            </tbody>
+                        </table>
+                        @if (filteredOfficeStats.Count > 50)
+                        {
+                            <p class="text-muted">Showing top 50 of @filteredOfficeStats.Count offices</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No office data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (viewLevel == "hierarchy")
+{
+    <!-- Hierarchy View -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>🏢 Company → Office Hierarchy</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(selectedCompanyId))
+                    {
+                        <div class="mb-3">
+                            <button class="btn btn-sm btn-secondary" @onclick="() => selectedCompanyId = null">
+                                ← Back to All Companies
+                            </button>
+                            <span class="ms-3"><strong>Selected Company:</strong> @selectedCompanyId</span>
+                        </div>
+
+                        <h6>Offices in Company @selectedCompanyId:</h6>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Office</th>
+                                    <th class="text-end">Claims</th>
+                                    <th class="text-end">% of Company</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var companyOffices = officeStats.Where(o => o.CompanyId == selectedCompanyId).OrderByDescending(o => o.ClaimCount).ToList();
+                                    var companyTotal = companyOffices.Sum(o => o.ClaimCount);
+                                }
+                                @foreach (var office in companyOffices)
+                                {
+                                    var pct = companyTotal > 0 ? (office.ClaimCount * 100.0) / companyTotal : 0;
+                                    <tr>
+                                        <td><strong>@office.OfficeNum</strong></td>
+                                        <td class="text-end">@office.ClaimCount.ToString("N0")</td>
+                                        <td class="text-end">@pct.ToString("F1")%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            @foreach (var company in companyStats.Take(12))
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <div class="card" style="cursor: pointer;" @onclick="() => DrillDownCompany(company.CompanyId)">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Company @company.CompanyId</h6>
+                                            <p class="mb-1"><strong>@company.OfficeCount</strong> offices</p>
+                                            <p class="mb-1"><strong>@company.ClaimCount.ToString("N0")</strong> claims</p>
+                                            <small class="text-muted">@company.AvgClaimsPerOffice.ToString("F0") claims/office</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string viewLevel = "company";
+    private int totalCompanies = 0;
+    private int totalOffices = 0;
+    private double avgOfficesPerCompany = 0;
+    private double avgClaimsPerOffice = 0;
+    private string companyFilter = "";
+    private string? selectedCompanyId = null;
+
+    private List<CompanyStat> companyStats = new();
+    private List<OfficeStat> officeStats = new();
+    private List<OfficeStat> filteredOfficeStats = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadData();
+            await RenderCompanyChart();
+            StateHasChanged();
+        }
+    }
+
+    private void LoadData()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+
+        if (!File.Exists(claimsFile)) return;
+
+        try
+        {
+            var lines = File.ReadAllLines(claimsFile).Skip(1); // Skip header
+
+            // Parse office stats (CompanyId in column 2, OfficeNum in column 7)
+            officeStats = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 7)
+                .GroupBy(parts => new { CompanyId = parts[2], OfficeNum = parts[7] })
+                .Select(g => new OfficeStat
+                {
+                    CompanyId = g.Key.CompanyId,
+                    OfficeNum = g.Key.OfficeNum,
+                    ClaimCount = g.Count()
+                })
+                .OrderByDescending(o => o.ClaimCount)
+                .ToList();
+
+            filteredOfficeStats = officeStats;
+
+            // Calculate company stats
+            companyStats = officeStats
+                .GroupBy(o => o.CompanyId)
+                .Select(g => new CompanyStat
+                {
+                    CompanyId = g.Key,
+                    OfficeCount = g.Count(),
+                    ClaimCount = g.Sum(o => o.ClaimCount),
+                    AvgClaimsPerOffice = g.Average(o => o.ClaimCount)
+                })
+                .OrderByDescending(c => c.ClaimCount)
+                .ToList();
+
+            // Calculate totals
+            totalCompanies = companyStats.Count;
+            totalOffices = officeStats.Count;
+            avgOfficesPerCompany = totalCompanies > 0 ? (double)totalOffices / totalCompanies : 0;
+            avgClaimsPerOffice = totalOffices > 0 ? officeStats.Average(o => o.ClaimCount) : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+        }
+    }
+
+    private void SetView(string level)
+    {
+        viewLevel = level;
+        selectedCompanyId = null;
+    }
+
+    private void ShowCompanyView()
+    {
+        SetView("company");
+    }
+
+    private void ShowOfficeView()
+    {
+        SetView("office");
+    }
+
+    private void ShowHierarchyView()
+    {
+        SetView("hierarchy");
+    }
+
+    private void DrillDownCompany(string companyId)
+    {
+        selectedCompanyId = companyId;
+        viewLevel = "hierarchy";
+    }
+
+    private void ApplyOfficeFilter()
+    {
+        if (string.IsNullOrWhiteSpace(companyFilter))
+        {
+            filteredOfficeStats = officeStats;
+        }
+        else
+        {
+            filteredOfficeStats = officeStats
+                .Where(o => o.CompanyId.Contains(companyFilter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private void ClearOfficeFilter()
+    {
+        companyFilter = "";
+        filteredOfficeStats = officeStats;
+    }
+
+    private async Task RenderCompanyChart()
+    {
+        if (!companyStats.Any()) return;
+
+        var topCompanies = companyStats.Take(10).ToList();
+        var labels = topCompanies.Select(c => c.CompanyId).ToArray();
+        var data = topCompanies.Select(c => c.ClaimCount).ToArray();
+
+        await JS.InvokeVoidAsync("eval", $@"
+            if (document.getElementById('companyChart')) {{
+                new Chart(document.getElementById('companyChart'), {{
+                    type: 'bar',
+                    data: {{
+                        labels: {System.Text.Json.JsonSerializer.Serialize(labels)},
+                        datasets: [{{
+                            label: 'Claims',
+                            data: {System.Text.Json.JsonSerializer.Serialize(data)},
+                            backgroundColor: 'rgba(153, 102, 255, 0.8)'
+                        }}]
+                    }},
+                    options: {{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {{
+                            legend: {{ display: false }}
+                        }}
+                    }}
+                }});
+            }}
+        ");
+    }
+
+    private class CompanyStat
+    {
+        public string CompanyId { get; set; } = "";
+        public int OfficeCount { get; set; }
+        public int ClaimCount { get; set; }
+        public double AvgClaimsPerOffice { get; set; }
+    }
+
+    private class OfficeStat
+    {
+        public string CompanyId { get; set; } = "";
+        public string OfficeNum { get; set; } = "";
+        public int ClaimCount { get; set; }
+    }
+}

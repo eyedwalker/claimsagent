@@ -1,0 +1,163 @@
+@page "/data-explorer"
+@using System.IO
+@rendermode InteractiveServer
+
+<PageTitle>Data Explorer</PageTitle>
+
+<h1>Data Explorer</h1>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Select Data File</h5>
+            </div>
+            <div class="card-body">
+                <select class="form-select" @onchange="OnFileSelected">
+                    <option value="">-- Select a file --</option>
+                    @foreach (var file in availableFiles)
+                    {
+                        <option value="@file">@file</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(selectedFile))
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <h5>@selectedFile</h5>
+                    <span class="badge bg-info">@totalRows.ToString("N0") rows</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    @foreach (var header in headers)
+                                    {
+                                        <th>@header</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in displayRows)
+                                {
+                                    <tr>
+                                        @foreach (var cell in row)
+                                        {
+                                            <td>@cell</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-secondary" @onclick="LoadPreviousPage" disabled="@(!hasPreviousPage)">Previous</button>
+                        <span class="mx-3">Page @currentPage of @totalPages</span>
+                        <button class="btn btn-secondary" @onclick="LoadNextPage" disabled="@(!hasNextPage)">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<string> availableFiles = new();
+    private string? selectedFile = null;
+    private List<string> headers = new();
+    private List<string[]> displayRows = new();
+    private int totalRows = 0;
+    private int currentPage = 1;
+    private int pageSize = 50;
+    private int totalPages = 0;
+    private bool hasPreviousPage => currentPage > 1;
+    private bool hasNextPage => currentPage < totalPages;
+
+    protected override void OnInitialized()
+    {
+        LoadAvailableFiles();
+    }
+
+    private void LoadAvailableFiles()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        
+        if (Directory.Exists(outputDir))
+        {
+            availableFiles = Directory.GetFiles(outputDir, "*.csv")
+                .Select(f => Path.GetFileName(f))
+                .ToList();
+        }
+    }
+
+    private void OnFileSelected(ChangeEventArgs e)
+    {
+        selectedFile = e.Value?.ToString();
+        if (!string.IsNullOrEmpty(selectedFile))
+        {
+            currentPage = 1;
+            LoadFileData();
+        }
+    }
+
+    private void LoadFileData()
+    {
+        if (string.IsNullOrEmpty(selectedFile)) return;
+
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var filePath = Path.Combine(outputDir, selectedFile);
+
+        if (!File.Exists(filePath)) return;
+
+        try
+        {
+            var lines = File.ReadAllLines(filePath);
+            totalRows = lines.Length - 1; // Exclude header
+            totalPages = (int)Math.Ceiling(totalRows / (double)pageSize);
+
+            // Load header
+            if (lines.Length > 0)
+            {
+                headers = lines[0].Split(',').ToList();
+            }
+
+            // Load current page
+            displayRows = lines
+                .Skip(1 + (currentPage - 1) * pageSize) // Skip header + previous pages
+                .Take(pageSize)
+                .Select(line => line.Split(','))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading file: {ex.Message}");
+        }
+    }
+
+    private void LoadPreviousPage()
+    {
+        if (hasPreviousPage)
+        {
+            currentPage--;
+            LoadFileData();
+        }
+    }
+
+    private void LoadNextPage()
+    {
+        if (hasNextPage)
+        {
+            currentPage++;
+            LoadFileData();
+        }
+    }
+}

@@ -1,0 +1,194 @@
+@page "/extraction-monitor"
+@using ClaimsMLDashboard.Services
+@inject ExtractionStatusService ExtractionService
+@implements IDisposable
+@rendermode InteractiveServer
+
+<PageTitle>Extraction Monitor</PageTitle>
+
+<h1>📊 Real-Time Extraction Monitor</h1>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Extraction Status</h5>
+                @if (status?.IsRunning == true)
+                {
+                    <span class="badge bg-success">Running</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Idle</span>
+                }
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Current Step:</h6>
+                    <p class="lead">@status?.CurrentStep</p>
+                </div>
+
+                @if (status?.StartTime != null)
+                {
+                    <div class="mb-3">
+                        <h6>Elapsed Time:</h6>
+                        <p>@FormatTimeSpan(status.ElapsedTime)</p>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <h6>Claims Processed:</h6>
+                            <h3 class="text-primary">@status?.ClaimsProcessed.ToString("N0")</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <h6>Line Items Processed:</h6>
+                            <h3 class="text-info">@status?.LineItemsProcessed.ToString("N0")</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    @if (status?.IsRunning == true)
+                    {
+                        <button class="btn btn-danger" @onclick="StopExtraction">
+                            <span class="bi bi-stop-circle"></span> Stop Extraction
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary" @onclick="StartExtraction">
+                            <span class="bi bi-play-circle"></span> Start Extraction
+                        </button>
+                    }
+                    <button class="btn btn-secondary ms-2" @onclick="RefreshStatus">
+                        <span class="bi bi-arrow-clockwise"></span> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>Status:</dt>
+                    <dd>@(status?.IsRunning == true ? "Running" : "Idle")</dd>
+
+                    <dt>Started:</dt>
+                    <dd>@(status?.StartTime?.ToString("g") ?? "Never")</dd>
+
+                    <dt>Progress:</dt>
+                    <dd>
+                        @if (status?.IsRunning == true)
+                        {
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                                     role="progressbar" style="width: 100%"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <span>@status?.CurrentStep</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Console Output (Last 20 messages)</h5>
+            </div>
+            <div class="card-body">
+                <div class="console-output" style="height: 400px; overflow-y: auto; background: #1e1e1e; color: #d4d4d4; padding: 15px; font-family: 'Courier New', monospace; font-size: 12px;">
+                    @if (status?.RecentLogs != null && status.RecentLogs.Any())
+                    {
+                        @foreach (var log in status.RecentLogs)
+                        {
+                            <div class="mb-1">@log</div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-muted">No logs available</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ExtractionStatus? status;
+    private System.Threading.Timer? refreshTimer;
+
+    protected override void OnInitialized()
+    {
+        ExtractionService.ProgressUpdated += OnProgressUpdated;
+        RefreshStatus();
+        
+        // Auto-refresh every 2 seconds
+        refreshTimer = new System.Threading.Timer(_ =>
+        {
+            RefreshStatus();
+            InvokeAsync(StateHasChanged);
+        }, null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+    }
+
+    private void OnProgressUpdated(object? sender, ExtractionProgressEventArgs e)
+    {
+        RefreshStatus();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void RefreshStatus()
+    {
+        status = ExtractionService.GetStatus();
+    }
+
+    private async Task StartExtraction()
+    {
+        try
+        {
+            await ExtractionService.StartExtractionAsync();
+            RefreshStatus();
+        }
+        catch (Exception ex)
+        {
+            // TODO: Show error message
+            Console.WriteLine($"Error starting extraction: {ex.Message}");
+        }
+    }
+
+    private void StopExtraction()
+    {
+        ExtractionService.StopExtraction();
+        RefreshStatus();
+    }
+
+    private string FormatTimeSpan(TimeSpan? ts)
+    {
+        if (ts == null) return "N/A";
+        return ts.Value.TotalHours >= 1 
+            ? $"{ts.Value.Hours}h {ts.Value.Minutes}m {ts.Value.Seconds}s"
+            : $"{ts.Value.Minutes}m {ts.Value.Seconds}s";
+    }
+
+    public void Dispose()
+    {
+        ExtractionService.ProgressUpdated -= OnProgressUpdated;
+        refreshTimer?.Dispose();
+    }
+}

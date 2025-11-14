@@ -1,0 +1,76 @@
+@page "/models"
+@rendermode InteractiveServer
+
+<PageTitle>ML Models</PageTitle>
+
+<h1>Machine Learning Models</h1>
+
+<div class="alert alert-info mt-4">
+    <h4>🤖 Coming in Phase 2 & 3!</h4>
+    <p>This page will manage and display ML model performance:</p>
+    <ul>
+        <li>Train new payment prediction models</li>
+        <li>View model accuracy metrics (MAE, MAPE, R²)</li>
+        <li>Compare model versions</li>
+        <li>Test predictions on sample data</li>
+        <li>Deploy models to production</li>
+    </ul>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>📈 Model Performance (Preview)</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Carrier</th>
+                            <th>MAE</th>
+                            <th>MAPE</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No models trained yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>🔬 Model Training (Preview)</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Select Carrier:</label>
+                    <select class="form-select" disabled>
+                        <option>-- Select a carrier --</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Model Type:</label>
+                    <select class="form-select" disabled>
+                        <option>XGBoost</option>
+                        <option>LightGBM</option>
+                        <option>Random Forest</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" disabled>Train Model</button>
+                <p class="text-muted mt-3"><small>Available after Phase 1 data extraction completes</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Will implement model training and evaluation in Phase 2
+}

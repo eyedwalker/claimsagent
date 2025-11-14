@@ -1,0 +1,48 @@
+@page "/statistics"
+@rendermode InteractiveServer
+
+<PageTitle>Statistics</PageTitle>
+
+<h1>Carrier & Plan Statistics</h1>
+
+<div class="alert alert-info mt-4">
+    <h4>📊 Coming in Phase 2!</h4>
+    <p>This page will show detailed statistics for:</p>
+    <ul>
+        <li>Payment rates by carrier and plan</li>
+        <li>Variance analysis by procedure code</li>
+        <li>Days to payment distributions</li>
+        <li>High-variance claims identification</li>
+    </ul>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Preview: Carrier Statistics Table</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Will display aggregated statistics from carrier_plan_stats.csv</p>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Carrier</th>
+                    <th>Procedure Code</th>
+                    <th>Claim Count</th>
+                    <th>Avg Ins Payment</th>
+                    <th>Avg Pat Payment</th>
+                    <th>Payment Rate %</th>
+                    <th>Avg Variance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Run feature extractor to populate data</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    // Will implement CSV parsing and statistics display in Phase 2
+}

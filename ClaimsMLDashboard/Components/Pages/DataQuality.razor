@@ -1,0 +1,467 @@
+@page "/data-quality"
+@using System.IO
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Data Quality</PageTitle>
+
+<h1>📊 Data Quality & Insights</h1>
+
+<div class="alert alert-info mt-4">
+    <strong>📈 Analysis:</strong> Quality metrics and visualizations from extracted claims data
+</div>
+
+<!-- Quality Metrics Cards -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Claims</h6>
+                <h2 class="text-primary">@totalClaims.ToString("N0")</h2>
+                <small class="text-muted">Last 6 months</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Line Items</h6>
+                <h2 class="text-info">@totalLineItems.ToString("N0")</h2>
+                <small class="text-muted">@avgLineItemsPerClaim.ToString("F1") per claim</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Data Completeness</h6>
+                <h2 class="text-success">@dataCompleteness.ToString("F1")%</h2>
+                <small class="text-muted">Non-null values</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">High Variance</h6>
+                <h2 class="text-warning">@highVarianceCount.ToString("N0")</h2>
+                <small class="text-muted">@highVariancePercent.ToString("F1")% of items</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>📊 Top Carriers by Volume</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="carriersChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>💰 Payment Variance Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="varianceChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>🩺 Top Procedure Codes</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="proceduresChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>📅 Claims Over Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="timelineChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Quality Details -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>🔍 Data Quality Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Missing Procedure Codes</td>
+                            <td>@missingProcCodes (@missingProcPercent.ToString("F2")%)</td>
+                            <td><span class="badge bg-success">Good</span></td>
+                            <td>Very low missing rate</td>
+                        </tr>
+                        <tr>
+                            <td>Claims with Payments</td>
+                            <td>@claimsWithPayments.ToString("N0") (@paymentsPercent.ToString("F1")%)</td>
+                            <td><span class="badge bg-success">Good</span></td>
+                            <td>All fully paid claims</td>
+                        </tr>
+                        <tr>
+                            <td>High Variance Items</td>
+                            <td>@highVarianceCount.ToString("N0") (@highVariancePercent.ToString("F1")%)</td>
+                            <td><span class="badge bg-warning">Review</span></td>
+                            <td>May indicate prediction opportunities</td>
+                        </tr>
+                        <tr>
+                            <td>Unique Carriers</td>
+                            <td>@uniqueCarriers</td>
+                            <td><span class="badge bg-info">Info</span></td>
+                            <td>Diverse carrier mix</td>
+                        </tr>
+                        <tr>
+                            <td>Date Range</td>
+                            <td>@dateRange</td>
+                            <td><span class="badge bg-info">Info</span></td>
+                            <td>Last 6 months of data</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int totalClaims = 0;
+    private int totalLineItems = 0;
+    private double avgLineItemsPerClaim = 0;
+    private double dataCompleteness = 0;
+    private int highVarianceCount = 0;
+    private double highVariancePercent = 0;
+    private int missingProcCodes = 0;
+    private double missingProcPercent = 0;
+    private int claimsWithPayments = 0;
+    private double paymentsPercent = 0;
+    private int uniqueCarriers = 0;
+    private string dateRange = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadDataMetrics();
+            await RenderCharts();
+            StateHasChanged();
+        }
+    }
+
+    private void LoadDataMetrics()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+        var lineItemsFile = Path.Combine(outputDir, "line_item_features.csv");
+
+        if (File.Exists(claimsFile))
+        {
+            var claimLines = File.ReadAllLines(claimsFile);
+            totalClaims = claimLines.Length - 1; // Exclude header
+
+            // Parse for unique carriers and date range
+            var carriers = new HashSet<string>();
+            DateTime? minDate = null, maxDate = null;
+
+            foreach (var line in claimLines.Skip(1))
+            {
+                var parts = line.Split(',');
+                if (parts.Length > 4)
+                {
+                    carriers.Add(parts[4]); // CarrierName
+
+                    if (parts.Length > 1 && DateTime.TryParse(parts[1], out var serviceDate))
+                    {
+                        if (minDate == null || serviceDate < minDate) minDate = serviceDate;
+                        if (maxDate == null || serviceDate > maxDate) maxDate = serviceDate;
+                    }
+                }
+            }
+
+            uniqueCarriers = carriers.Count;
+            if (minDate.HasValue && maxDate.HasValue)
+            {
+                dateRange = $"{minDate.Value:MMM dd, yyyy} - {maxDate.Value:MMM dd, yyyy}";
+            }
+
+            claimsWithPayments = totalClaims; // All are fully paid
+            paymentsPercent = 100.0;
+        }
+
+        if (File.Exists(lineItemsFile))
+        {
+            var lineItemLines = File.ReadAllLines(lineItemsFile);
+            totalLineItems = lineItemLines.Length - 1;
+
+            if (totalClaims > 0)
+            {
+                avgLineItemsPerClaim = (double)totalLineItems / totalClaims;
+            }
+
+            // Calculate missing proc codes and variance
+            int missing = 0;
+            int highVar = 0;
+
+            foreach (var line in lineItemLines.Skip(1))
+            {
+                var parts = line.Split(',');
+                if (parts.Length > 2)
+                {
+                    if (string.IsNullOrWhiteSpace(parts[2])) missing++;
+
+                    // Check variance (columns 6 and 7 are variance)
+                    if (parts.Length > 7)
+                    {
+                        decimal.TryParse(parts[6], out var insVar);
+                        decimal.TryParse(parts[7], out var patVar);
+                        
+                        if (Math.Abs(insVar) > 30 || Math.Abs(patVar) > 30)
+                        {
+                            highVar++;
+                        }
+                    }
+                }
+            }
+
+            missingProcCodes = missing;
+            missingProcPercent = totalLineItems > 0 ? (missing * 100.0) / totalLineItems : 0;
+
+            highVarianceCount = highVar;
+            highVariancePercent = totalLineItems > 0 ? (highVar * 100.0) / totalLineItems : 0;
+
+            // Data completeness (inverse of missing)
+            dataCompleteness = 100.0 - missingProcPercent;
+        }
+    }
+
+    private async Task RenderCharts()
+    {
+        await RenderCarriersChart();
+        await RenderVarianceChart();
+        await RenderProceduresChart();
+        await RenderTimelineChart();
+    }
+
+    private async Task RenderCarriersChart()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+
+        if (!File.Exists(claimsFile)) return;
+
+        var lines = File.ReadLines(claimsFile).Skip(1).Take(10000);
+        var carrierGroups = lines
+            .Select(line => line.Split(','))
+            .Where(parts => parts.Length > 4)
+            .GroupBy(parts => parts[4])
+            .Select(g => new { Carrier = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .Take(10)
+            .ToList();
+
+        var labels = carrierGroups.Select(x => x.Carrier).ToArray();
+        var data = carrierGroups.Select(x => x.Count).ToArray();
+
+        await JS.InvokeVoidAsync("eval", $@"
+            new Chart(document.getElementById('carriersChart'), {{
+                type: 'bar',
+                data: {{
+                    labels: {System.Text.Json.JsonSerializer.Serialize(labels)},
+                    datasets: [{{
+                        label: 'Claims',
+                        data: {System.Text.Json.JsonSerializer.Serialize(data)},
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)'
+                    }}]
+                }},
+                options: {{
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {{
+                        legend: {{ display: false }}
+                    }}
+                }}
+            }});
+        ");
+    }
+
+    private async Task RenderVarianceChart()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var lineItemsFile = Path.Combine(outputDir, "line_item_features.csv");
+
+        if (!File.Exists(lineItemsFile)) return;
+
+        var lines = File.ReadLines(lineItemsFile).Skip(1).Take(5000);
+        var variances = lines
+            .Select(line => line.Split(','))
+            .Where(parts => parts.Length > 7)
+            .Select(parts => {
+                decimal.TryParse(parts[6], out var insVar);
+                return Math.Abs(insVar);
+            })
+            .Where(v => v > 0)
+            .ToList();
+
+        // Create histogram buckets
+        var buckets = new[] { 0, 10, 20, 30, 50, 75, 100, 150, 200 };
+        var counts = new int[buckets.Length];
+
+        foreach (var v in variances)
+        {
+            for (int i = buckets.Length - 1; i >= 0; i--)
+            {
+                if (v >= buckets[i])
+                {
+                    counts[i]++;
+                    break;
+                }
+            }
+        }
+
+        var labels = buckets.Select((b, i) => i < buckets.Length - 1 ? $"${b}-${buckets[i + 1]}" : $"${b}+").ToArray();
+
+        await JS.InvokeVoidAsync("eval", $@"
+            new Chart(document.getElementById('varianceChart'), {{
+                type: 'bar',
+                data: {{
+                    labels: {System.Text.Json.JsonSerializer.Serialize(labels)},
+                    datasets: [{{
+                        label: 'Count',
+                        data: {System.Text.Json.JsonSerializer.Serialize(counts)},
+                        backgroundColor: 'rgba(255, 159, 64, 0.8)'
+                    }}]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {{
+                        legend: {{ display: false }}
+                    }}
+                }}
+            }});
+        ");
+    }
+
+    private async Task RenderProceduresChart()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var lineItemsFile = Path.Combine(outputDir, "line_item_features.csv");
+
+        if (!File.Exists(lineItemsFile)) return;
+
+        var lines = File.ReadLines(lineItemsFile).Skip(1).Take(10000);
+        var procGroups = lines
+            .Select(line => line.Split(','))
+            .Where(parts => parts.Length > 2 && !string.IsNullOrWhiteSpace(parts[2]))
+            .GroupBy(parts => parts[2])
+            .Select(g => new { Proc = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .Take(10)
+            .ToList();
+
+        var labels = procGroups.Select(x => x.Proc).ToArray();
+        var data = procGroups.Select(x => x.Count).ToArray();
+
+        await JS.InvokeVoidAsync("eval", $@"
+            new Chart(document.getElementById('proceduresChart'), {{
+                type: 'doughnut',
+                data: {{
+                    labels: {System.Text.Json.JsonSerializer.Serialize(labels)},
+                    datasets: [{{
+                        data: {System.Text.Json.JsonSerializer.Serialize(data)},
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(153, 102, 255, 0.8)',
+                            'rgba(255, 159, 64, 0.8)',
+                            'rgba(199, 199, 199, 0.8)',
+                            'rgba(83, 102, 255, 0.8)',
+                            'rgba(255, 99, 255, 0.8)',
+                            'rgba(99, 255, 132, 0.8)'
+                        ]
+                    }}]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false
+                }}
+            }});
+        ");
+    }
+
+    private async Task RenderTimelineChart()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+
+        if (!File.Exists(claimsFile)) return;
+
+        var lines = File.ReadLines(claimsFile).Skip(1);
+        var monthGroups = lines
+            .Select(line => line.Split(','))
+            .Where(parts => parts.Length > 1 && DateTime.TryParse(parts[1], out _))
+            .Select(parts => DateTime.Parse(parts[1]))
+            .GroupBy(d => new { d.Year, d.Month })
+            .Select(g => new { Date = new DateTime(g.Key.Year, g.Key.Month, 1), Count = g.Count() })
+            .OrderBy(x => x.Date)
+            .ToList();
+
+        var labels = monthGroups.Select(x => x.Date.ToString("MMM yyyy")).ToArray();
+        var data = monthGroups.Select(x => x.Count).ToArray();
+
+        await JS.InvokeVoidAsync("eval", $@"
+            new Chart(document.getElementById('timelineChart'), {{
+                type: 'line',
+                data: {{
+                    labels: {System.Text.Json.JsonSerializer.Serialize(labels)},
+                    datasets: [{{
+                        label: 'Claims',
+                        data: {System.Text.Json.JsonSerializer.Serialize(data)},
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        tension: 0.1
+                    }}]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {{
+                        legend: {{ display: false }}
+                    }}
+                }}
+            }});
+        ");
+    }
+}

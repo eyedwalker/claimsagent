@@ -1,0 +1,262 @@
+@page "/carrier-analysis"
+@using System.IO
+@rendermode InteractiveServer
+
+<PageTitle>Carrier Analysis</PageTitle>
+
+<h1>📋 Carrier & Plan Analysis</h1>
+
+<div class="alert alert-info mt-4">
+    <strong>📊 Data Source:</strong> Analyzing carrier and plan names from extracted claims data
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Top Carriers by Claim Volume</h5>
+            </div>
+            <div class="card-body">
+                @if (carrierStats.Any())
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Carrier Name</th>
+                                <th class="text-end">Claims</th>
+                                <th class="text-end">% of Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rank = 1;
+                                var totalClaims = carrierStats.Sum(c => c.ClaimCount);
+                            }
+                            @foreach (var carrier in carrierStats.Take(15))
+                            {
+                                var percentage = (carrier.ClaimCount / (double)totalClaims) * 100;
+                                <tr>
+                                    <td>@rank</td>
+                                    <td><strong>@carrier.CarrierName</strong></td>
+                                    <td class="text-end">@carrier.ClaimCount.ToString("N0")</td>
+                                    <td class="text-end">@percentage.ToString("F1")%</td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">No data available. Run feature extractor first.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Top Plans by Claim Volume</h5>
+            </div>
+            <div class="card-body">
+                @if (planStats.Any())
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Plan Name</th>
+                                <th class="text-end">Claims</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int planRank = 1;
+                            }
+                            @foreach (var plan in planStats.Take(15))
+                            {
+                                <tr>
+                                    <td>@planRank</td>
+                                    <td><strong>@plan.PlanName</strong></td>
+                                    <td class="text-end">@plan.ClaimCount.ToString("N0")</td>
+                                </tr>
+                                planRank++;
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">No data available. Run feature extractor first.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Carrier + Plan Combinations</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Filter by Carrier:</label>
+                    <select class="form-select" @onchange="OnCarrierFilterChanged">
+                        <option value="">-- All Carriers --</option>
+                        @foreach (var carrier in carrierStats.Take(10))
+                        {
+                            <option value="@carrier.CarrierName">@carrier.CarrierName</option>
+                        }
+                    </select>
+                </div>
+
+                @if (filteredCarrierPlans.Any())
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Carrier</th>
+                                <th>Plan</th>
+                                <th class="text-end">Claims</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var combo in filteredCarrierPlans.Take(50))
+                            {
+                                <tr>
+                                    <td>@combo.CarrierName</td>
+                                    <td>@combo.PlanName</td>
+                                    <td class="text-end">@combo.ClaimCount.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (filteredCarrierPlans.Count > 50)
+                    {
+                        <p class="text-muted">Showing top 50 of @filteredCarrierPlans.Count combinations</p>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No combinations found.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<CarrierStat> carrierStats = new();
+    private List<PlanStat> planStats = new();
+    private List<CarrierPlanCombo> carrierPlanCombos = new();
+    private List<CarrierPlanCombo> filteredCarrierPlans = new();
+    private string selectedCarrier = "";
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+
+        if (!File.Exists(claimsFile)) return;
+
+        try
+        {
+            var lines = File.ReadAllLines(claimsFile).Skip(1); // Skip header
+
+            // Parse carrier stats
+            var carrierGroups = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 5)
+                .GroupBy(parts => parts[4]) // CarrierName column (0-indexed)
+                .Select(g => new CarrierStat
+                {
+                    CarrierName = g.Key ?? "Unknown",
+                    ClaimCount = g.Count()
+                })
+                .OrderByDescending(c => c.ClaimCount)
+                .ToList();
+
+            carrierStats = carrierGroups;
+
+            // Parse plan stats
+            var planGroups = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 7)
+                .GroupBy(parts => parts[6]) // PlanName column (0-indexed)
+                .Select(g => new PlanStat
+                {
+                    PlanName = g.Key ?? "Unknown",
+                    ClaimCount = g.Count()
+                })
+                .OrderByDescending(p => p.ClaimCount)
+                .ToList();
+
+            planStats = planGroups;
+
+            // Parse carrier+plan combos
+            var combos = lines
+                .Select(line => line.Split(','))
+                .Where(parts => parts.Length > 7)
+                .GroupBy(parts => new { Carrier = parts[4], Plan = parts[6] })
+                .Select(g => new CarrierPlanCombo
+                {
+                    CarrierName = g.Key.Carrier ?? "Unknown",
+                    PlanName = g.Key.Plan ?? "Unknown",
+                    ClaimCount = g.Count()
+                })
+                .OrderByDescending(c => c.ClaimCount)
+                .ToList();
+
+            carrierPlanCombos = combos;
+            filteredCarrierPlans = combos;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+        }
+    }
+
+    private void OnCarrierFilterChanged(ChangeEventArgs e)
+    {
+        selectedCarrier = e.Value?.ToString() ?? "";
+
+        if (string.IsNullOrEmpty(selectedCarrier))
+        {
+            filteredCarrierPlans = carrierPlanCombos;
+        }
+        else
+        {
+            filteredCarrierPlans = carrierPlanCombos
+                .Where(c => c.CarrierName == selectedCarrier)
+                .ToList();
+        }
+    }
+
+    private class CarrierStat
+    {
+        public string CarrierName { get; set; } = "";
+        public int ClaimCount { get; set; }
+    }
+
+    private class PlanStat
+    {
+        public string PlanName { get; set; } = "";
+        public int ClaimCount { get; set; }
+    }
+
+    private class CarrierPlanCombo
+    {
+        public string CarrierName { get; set; } = "";
+        public string PlanName { get; set; } = "";
+        public int ClaimCount { get; set; }
+    }
+}
