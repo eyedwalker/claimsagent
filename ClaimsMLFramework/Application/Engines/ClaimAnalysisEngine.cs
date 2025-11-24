@@ -150,8 +150,8 @@ public class ClaimAnalysisEngine
 
         var claims = claimsResult.Data.ToList();
         var chargeAmounts = claims
-            .Where(c => c.ClaimChargeAmt.HasValue)
-            .Select(c => (double)c.ClaimChargeAmt!.Value)
+            .Where(c => c.TotalChargeAmount.HasValue)
+            .Select(c => (double)c.TotalChargeAmount!.Value)
             .ToList();
 
         if (chargeAmounts.Count == 0)

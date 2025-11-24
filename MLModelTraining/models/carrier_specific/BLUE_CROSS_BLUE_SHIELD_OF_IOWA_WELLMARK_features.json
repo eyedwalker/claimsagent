@@ -1,0 +1,20 @@
+{
+  "features": [
+    "PlanName",
+    "ProcedureCode",
+    "PatientSex",
+    "AgeGroup",
+    "PatientAge",
+    "ServiceDayOfWeek",
+    "ServiceMonth",
+    "YearsSince2020",
+    "HasAdjustment",
+    "IsWeekend",
+    "IsQ4",
+    "AvgFinalInsPayment",
+    "AvgFinalPatPayment",
+    "AvgPaymentRate",
+    "StdDevInsPayment",
+    "OutstandingRate"
+  ]
+}

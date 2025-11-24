@@ -1,0 +1,13 @@
+Training Summary - 2025-11-24 10:25:23
+======================================================================
+
+Training Data: 1,958,617 samples
+Test Data: 489,655 samples
+Features: 16
+
+Model Results:
+                     MAE       RMSE        R2
+RF_Insurance   26.304469  42.394726  0.581636
+XGB_Insurance  26.591888  42.654683  0.576490
+RF_Patient     11.679569  22.612016  0.447722
+XGB_Patient    11.848665  22.668261  0.444971

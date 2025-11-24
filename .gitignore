@@ -13,6 +13,13 @@ obj/
 *.zip
 *.mlnet
 
+# Python ML Models (pickle files)
+*.pkl
+*.h5
+*.pt
+*.pth
+models/
+
 # IDE
 .vs/
 .vscode/

@@ -1,0 +1,236 @@
+@page "/carrier-stats"
+@using ClaimsMLDashboard.Models
+@using ClaimsMLDashboard.Services
+@inject CarrierStatsService StatsService
+@inject ILogger<CarrierStats> Logger
+
+<PageTitle>Carrier & Plan Statistics</PageTitle>
+
+<div class="container-fluid">
+    <h2 class="mb-4">📊 Carrier & Plan Statistics</h2>
+
+    <!-- Info Alert -->
+    <div class="alert alert-info">
+        <h5 class="alert-heading">📈 Statistical Analysis</h5>
+        <p class="mb-2">This page shows detailed statistics for:</p>
+        <ul class="mb-0">
+            <li>Payment rates by carrier and plan</li>
+            <li>Variance analysis by procedure code</li>
+            <li>Days to payment distributions</li>
+            <li>High-variance claims identification</li>
+        </ul>
+        @if (statistics.Count > 0)
+        {
+            <hr/>
+            <p class="mb-0">
+                <strong>Loaded:</strong> @statistics.Count statistics from carrier_plan_stats.csv
+            </p>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">🔍 Filters</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Carrier</label>
+                    <input type="text" class="form-control" @bind="carrierFilter" placeholder="VSP, EYEMED..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Procedure Code</label>
+                    <input type="text" class="form-control" @bind="procedureFilter" placeholder="92014, V2020..." />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Year</label>
+                    <input type="number" class="form-control" @bind="yearFilter" placeholder="2025" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Max Records</label>
+                    <input type="number" class="form-control" @bind="maxRecords" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn btn-primary w-100" @onclick="LoadDataAsync" disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm"></span>
+                        }
+                        else
+                        {
+                            <span>Load Data</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrier Summaries -->
+    @if (carrierSummaries.Any())
+    {
+        <div class="row mb-4">
+            @foreach (var summary in carrierSummaries.Take(6))
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title text-primary">@summary.Value.CarrierName</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <small class="text-muted">Total Claims</small>
+                                    <div class="h5 mb-0">@summary.Value.TotalClaims.ToString("N0")</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Procedures</small>
+                                    <div class="h5 mb-0">@summary.Value.UniqueProcedureCodes</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Avg Ins Payment</small>
+                                    <div class="h6 mb-0 text-success">$@summary.Value.AvgInsPayment.ToString("N2")</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Avg Pat Payment</small>
+                                    <div class="h6 mb-0 text-warning">$@summary.Value.AvgPatPayment.ToString("N2")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Statistics Table -->
+    @if (statistics.Any())
+    {
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">📋 Carrier Statistics Table (@statistics.Count records)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Carrier</th>
+                                <th>Plan</th>
+                                <th>Procedure</th>
+                                <th>Year</th>
+                                <th class="text-end">Claims</th>
+                                <th class="text-end">Avg Ins Payment</th>
+                                <th class="text-end">Avg Pat Payment</th>
+                                <th class="text-end">Payment Rate %</th>
+                                <th class="text-end">Variance (σ)</th>
+                                <th class="text-end">Avg Days</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var stat in statistics)
+                            {
+                                <tr>
+                                    <td><strong>@stat.CarrierName</strong></td>
+                                    <td><small>@stat.PlanName</small></td>
+                                    <td><span class="badge bg-secondary">@stat.ProcedureCode</span></td>
+                                    <td>@stat.ServiceYear</td>
+                                    <td class="text-end">@stat.ClaimCount.ToString("N0")</td>
+                                    <td class="text-end text-success"><strong>$@stat.AvgFinalInsPayment.ToString("N2")</strong></td>
+                                    <td class="text-end text-warning">$@stat.AvgFinalPatPayment.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <span class="badge @GetPaymentRateBadgeClass(stat.AvgPaymentRate)">
+                                            @((stat.AvgPaymentRate * 100).ToString("N1"))%
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        @if (stat.StdDevInsPayment > 50)
+                                        {
+                                            <span class="text-danger">$@stat.StdDevInsPayment.ToString("N2")</span>
+                                        }
+                                        else
+                                        {
+                                            <span>$@stat.StdDevInsPayment.ToString("N2")</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">@stat.AvgDaysToPayment.ToString("N1")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else if (!isLoading)
+    {
+        <div class="alert alert-warning text-center">
+            <h5>📂 No Data Loaded</h5>
+            <p class="mb-0">Click "Load Data" to display statistics from carrier_plan_stats.csv</p>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CarrierPlanStatistic> statistics = new();
+    private Dictionary<string, CarrierSummary> carrierSummaries = new();
+    private bool isLoading = false;
+    
+    private string? carrierFilter;
+    private string? procedureFilter;
+    private int? yearFilter;
+    private int maxRecords = 500;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load summaries on page load
+        await LoadSummariesAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        try
+        {
+            isLoading = true;
+            
+            Logger.LogInformation("Loading carrier statistics with filters: Carrier={Carrier}, Procedure={Procedure}, Year={Year}", 
+                carrierFilter, procedureFilter, yearFilter);
+
+            statistics = await StatsService.LoadStatisticsAsync(
+                carrierFilter,
+                procedureFilter,
+                yearFilter,
+                maxRecords
+            );
+
+            Logger.LogInformation("Loaded {Count} statistics", statistics.Count);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load carrier statistics");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadSummariesAsync()
+    {
+        try
+        {
+            carrierSummaries = await StatsService.GetCarrierSummariesAsync();
+            Logger.LogInformation("Loaded {Count} carrier summaries", carrierSummaries.Count);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load carrier summaries");
+        }
+    }
+
+    private string GetPaymentRateBadgeClass(decimal rate)
+    {
+        if (rate == 0) return "bg-secondary";
+        if (rate >= 0.8m) return "bg-success";
+        if (rate >= 0.5m) return "bg-warning";
+        return "bg-danger";
+    }
+}

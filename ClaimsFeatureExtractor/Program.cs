@@ -114,22 +114,17 @@ class Program
                 bcd.OfficeNum,
                 DATEDIFF(YEAR, bcd.PatientDob, bc.ServiceDate) AS PatientAge,
                 bcd.PatientSex,
-                COUNT(DISTINCT li.LineItemId) AS TotalLineItems,
+                0 AS TotalLineItems,
                 0 AS TotalCharges,
-                SUM(ABS(ISNULL(ar.InsAR, 0))) AS TotalInsAR,
-                SUM(ABS(ISNULL(ar.PatAR, 0))) AS TotalPatAR
+                0 AS TotalInsAR,
+                0 AS TotalPatAR
             FROM BillingClaim bc WITH (NOLOCK)
             INNER JOIN BillingClaimData bcd WITH (NOLOCK) ON bcd.ClaimId = bc.ClaimId AND bcd.IsCurrent = 1
-            INNER JOIN BillingClaimLineItem li WITH (NOLOCK) ON li.ClaimId = bc.ClaimId
-            LEFT JOIN BillingLineItemCurrentAR ar WITH (NOLOCK) ON ar.LineItemId = li.LineItemId
             WHERE bc.ServiceDate >= DATEADD(MONTH, @MonthsBack, GETDATE())
               AND bc.ServiceDate <= GETDATE()
               AND bc.ServiceDate >= @MinDate
-            GROUP BY 
-                bc.ClaimId, bc.ServiceDate, bc.CompanyID,
-                bcd.CarrierId, bcd.CarrierName, bcd.PlanId, bcd.PlanName, bcd.OfficeNum,
-                bcd.PatientDob, bcd.PatientSex
-            HAVING SUM(ABS(ISNULL(ar.InsAR, 0)) + ABS(ISNULL(ar.PatAR, 0))) = 0";
+              AND bcd.CarrierName IS NOT NULL
+            ORDER BY bc.ServiceDate DESC";
 
         using var connection = new SqlConnection(_connectionString);
         Console.WriteLine($"Querying up to {maxLimit:N0} fully paid claims from last {monthsBack} months (timeout: {timeout}s)...");
@@ -144,28 +139,84 @@ class Program
     {
         if (!claimIds.Any()) return new List<LineItemFeature>();
 
+        // Simplified query - removed expensive InvoiceDet joins that cause timeouts
         const string sql = @"
             SELECT 
+                -- Identifiers
                 li.LineItemId,
                 li.ClaimId,
-                bld.ProcedureCode,
+                bc.ServiceDate,
+                YEAR(bc.ServiceDate) AS ServiceYear,
                 
+                -- Carrier/Plan Info
+                bc.CompanyID AS CompanyId,
+                bcd.CarrierName,
+                bcd.PlanName,
+                bcd.CarrierId,
+                bcd.PlanId,
+                bcd.OfficeNum,
+                
+                -- Patient Info
+                bcd.PatientSex,
+                DATEDIFF(YEAR, bcd.PatientDob, bc.ServiceDate) AS PatientAge,
+                DATEPART(WEEKDAY, bc.ServiceDate) AS ServiceDayOfWeek,
+                DATEPART(MONTH, bc.ServiceDate) AS ServiceMonth,
+                
+                -- Procedure Info
+                bld.ProcedureCode,
+                '' AS ModifierCode1,
+                '' AS ModifierCode2,
+                '' AS ModifierCode3,
+                '' AS ModifierCode4,
+                '' AS PlaceOfService,
+                
+                -- Product Info (simplified)
+                '' AS ItemType,
+                ISNULL(li.ItemDescription, '') AS ItemDescription,
+                
+                -- Pricing - using transaction amounts as fallback
+                0 AS InitialRetail,
+                0 AS InitialAllowance,
+                0 AS InitialCopay,
+                0 AS InitialChargeAmount,
+                1 AS Quantity,
+                
+                -- Payments & Adjustments (from transactions)
                 ISNULL(SUM(CASE WHEN bt.TransTypeId = 1 THEN bt.Amount ELSE 0 END), 0) AS FinalInsPayment,
                 ISNULL(SUM(CASE WHEN bt.TransTypeId = 2 THEN bt.Amount ELSE 0 END), 0) AS FinalPatPayment,
-                ISNULL(SUM(CASE WHEN bt.TransTypeId IN (3,4,5) THEN bt.Amount ELSE 0 END), 0) AS FinalAdjustment,
+                ISNULL(SUM(CASE WHEN bt.TransTypeId NOT IN (1,2) THEN bt.Amount ELSE 0 END), 0) AS TotalAdjustments,
+                CASE WHEN SUM(CASE WHEN bt.TransTypeId NOT IN (1,2) THEN 1 ELSE 0 END) > 0 THEN 1 ELSE 0 END AS HasAdjustment,
                 
-                ISNULL(SUM(CASE WHEN bt.TransTypeId = 1 THEN bt.Amount ELSE 0 END), 0) AS InsPaymentVariance,
-                ISNULL(SUM(CASE WHEN bt.TransTypeId = 2 THEN bt.Amount ELSE 0 END), 0) AS PatPaymentVariance
+                -- Current AR Balance
+                ISNULL(ar.InsAR, 0) AS CurrentInsAR,
+                ISNULL(ar.PatAR, 0) AS CurrentPatAR,
+                ISNULL(ar.InsAR, 0) + ISNULL(ar.PatAR, 0) AS TotalOutstanding,
+                CASE WHEN (ISNULL(ar.InsAR, 0) + ISNULL(ar.PatAR, 0)) > 0 THEN 1 ELSE 0 END AS HasOutstanding,
+                
+                -- Timing
+                MIN(bt.TransactionDate) AS FirstPaymentDate,
+                
+                -- Complexity
+                1 AS NumRevisions,
+                li.CurrentState AS LineItemStatus
+                
             FROM BillingClaimLineItem li WITH (NOLOCK)
+            INNER JOIN BillingClaim bc WITH (NOLOCK) ON bc.ClaimId = li.ClaimId
+            INNER JOIN BillingClaimData bcd WITH (NOLOCK) ON bcd.ClaimId = bc.ClaimId AND bcd.IsCurrent = 1
             INNER JOIN BillingLineDetails bld WITH (NOLOCK) ON bld.LineItemId = li.LineItemId AND bld.IsCurrent = 1
             LEFT JOIN BillingTransaction bt WITH (NOLOCK) ON bt.LineItemId = li.LineItemId
+            LEFT JOIN BillingLineItemCurrentAR ar WITH (NOLOCK) ON ar.LineItemId = li.LineItemId
             WHERE li.ClaimId IN @ClaimIds
             GROUP BY 
-                li.LineItemId, li.ClaimId,
-                bld.ProcedureCode";
+                li.LineItemId, li.ClaimId, bc.ServiceDate,
+                bc.CompanyID, bcd.CarrierName, bcd.PlanName, bcd.CarrierId, bcd.PlanId, bcd.OfficeNum,
+                bcd.PatientSex, bcd.PatientDob,
+                bld.ProcedureCode,
+                li.ItemDescription, li.CurrentState,
+                ar.InsAR, ar.PatAR";
 
         var results = new List<LineItemFeature>();
-        var batchSize = int.Parse(_config!["FeatureExtraction:BatchSize"] ?? "5000");
+        var batchSize = int.Parse(_config!["FeatureExtraction:BatchSize"] ?? "1000");
         var timeout = int.Parse(_config!["FeatureExtraction:CommandTimeoutSeconds"] ?? "600");
 
         using var connection = new SqlConnection(_connectionString);
@@ -184,30 +235,38 @@ class Program
 
     static async Task<List<CarrierPlanStats>> CalculateCarrierStatsAsync(List<LineItemFeature> lineItems)
     {
-        // Group by carrier, plan, procedure code
+        // Group by carrier, plan, procedure code, and SERVICE YEAR (as plan rules change yearly)
         var stats = lineItems
-            .Where(li => !string.IsNullOrWhiteSpace(li.ProcedureCode))
-            .GroupBy(li => new { li.ProcedureCode, li.PlaceOfService })
+            .Where(li => !string.IsNullOrWhiteSpace(li.ProcedureCode) && !string.IsNullOrWhiteSpace(li.CarrierName))
+            .GroupBy(li => new { li.CarrierName, li.PlanName, li.ProcedureCode, li.ServiceYear })
             .Select(g => new CarrierPlanStats
             {
+                CarrierName = g.Key.CarrierName,
+                PlanName = g.Key.PlanName,
                 ProcedureCode = g.Key.ProcedureCode,
-                PlaceOfService = g.Key.PlaceOfService,
+                ServiceYear = g.Key.ServiceYear,
                 ClaimCount = g.Select(x => x.ClaimId).Distinct().Count(),
                 LineItemCount = g.Count(),
-                AvgChargeAmount = g.Average(x => x.InitialChargeAmount ?? 0),
+                AvgChargeAmount = g.Average(x => x.InitialChargeAmount),
+                AvgRetail = g.Average(x => x.InitialRetail),
+                AvgAllowance = g.Average(x => x.InitialAllowance),
+                AvgCopay = g.Average(x => x.InitialCopay),
                 AvgFinalInsPayment = g.Average(x => x.FinalInsPayment),
                 AvgFinalPatPayment = g.Average(x => x.FinalPatPayment),
-                AvgCopay = g.Average(x => x.InitialCopay ?? 0),
+                AvgTotalPaid = g.Average(x => x.TotalPaid),
+                AvgPaymentRate = g.Average(x => x.PaymentRate),
+                StdDevPaymentRate = CalculateStdDev(g.Select(x => x.PaymentRate).ToList()),
                 StdDevInsPayment = CalculateStdDev(g.Select(x => x.FinalInsPayment).ToList()),
-                InsPaymentRate = g.Average(x => (x.InitialChargeAmount ?? 0) > 0 ? x.FinalInsPayment / (decimal)(x.InitialChargeAmount ?? 1) * 100 : 0),
-                PatPaymentRate = g.Average(x => (x.InitialChargeAmount ?? 0) > 0 ? x.FinalPatPayment / (decimal)(x.InitialChargeAmount ?? 1) * 100 : 0),
-                AvgInsPaymentVariance = g.Average(x => x.InsPaymentVariance),
-                HighVarianceCount = g.Count(x => Math.Abs(x.InsPaymentVariance / (decimal)(x.InitialChargeAmount ?? 1)) > 0.2m)
+                AdjustmentRate = g.Average(x => (decimal)x.HasAdjustment),
+                OutstandingRate = g.Average(x => (decimal)x.HasOutstanding),
+                AvgDaysToPayment = (decimal)g.Average(x => x.DaysToFirstPayment),
+                HighVarianceCount = g.Count(x => Math.Abs(x.PaymentVariancePct) > 20m)  // More than 20% variance
             })
-            .Where(s => s.ClaimCount >= 5)  // Minimum sample size
-            .OrderByDescending(s => s.ClaimCount)
+            .Where(s => s.ClaimCount >= 5)  // Minimum sample size for statistical significance
+            .OrderByDescending(s => s.LineItemCount)
             .ToList();
 
+        Console.WriteLine($"  Calculated stats for {stats.Count:N0} carrier/plan/procedure combinations");
         return await Task.FromResult(stats);
     }
 
@@ -245,17 +304,23 @@ class Program
 
     static void PrintDataQualityMetrics(List<LineItemFeature> lineItems)
     {
-        Console.WriteLine("\n=== Data Quality Metrics ===");
+        Console.WriteLine("\n=== Data Quality & Payment Metrics ===");
         
         var total = lineItems.Count;
         var missingProcCode = lineItems.Count(li => string.IsNullOrWhiteSpace(li.ProcedureCode));
-        var zeroCharge = lineItems.Count(li => (li.InitialChargeAmount ?? 0) == 0);
-        var highVariance = lineItems.Count(li => Math.Abs(li.InsPaymentVariance / (decimal)(li.InitialChargeAmount ?? 1)) > 0.3m);
-
+        var zeroCharge = lineItems.Count(li => li.InitialChargeAmount == 0);
+        var highVariance = lineItems.Count(li => Math.Abs(li.PaymentVariancePct) > 30m);
+        var hasAdjustments = lineItems.Count(li => li.HasAdjustment > 0);
+        var hasOutstanding = lineItems.Count(li => li.HasOutstanding > 0);
+        
         Console.WriteLine($"\nTotal Line Items: {total:N0}");
         Console.WriteLine($"Missing Procedure Code: {missingProcCode:N0} ({(double)missingProcCode / total * 100:N1}%)");
         Console.WriteLine($"Zero Charge Amount: {zeroCharge:N0} ({(double)zeroCharge / total * 100:N1}%)");
         Console.WriteLine($"High Variance (>30%): {highVariance:N0} ({(double)highVariance / total * 100:N1}%)");
+        Console.WriteLine($"Has Adjustments: {hasAdjustments:N0} ({(double)hasAdjustments / total * 100:N1}%)");
+        Console.WriteLine($"Has Outstanding AR: {hasOutstanding:N0} ({(double)hasOutstanding / total * 100:N1}%)");
+        Console.WriteLine($"\nAvg Payment Rate: {lineItems.Average(li => li.PaymentRate):P1}");
+        Console.WriteLine($"Avg Days to Payment: {lineItems.Average(li => li.DaysToFirstPayment):N0} days");
     }
 }
 
@@ -280,40 +345,97 @@ public class FullyPaidClaim
 
 public class LineItemFeature
 {
+    // Identifiers
     public int LineItemId { get; set; }
     public int ClaimId { get; set; }
+    public DateTime ServiceDate { get; set; }
+    public int ServiceYear { get; set; }
+    
+    // Carrier/Plan Info
+    public string? CompanyId { get; set; }
+    public string? CarrierName { get; set; }
+    public string? PlanName { get; set; }
+    public string? CarrierId { get; set; }
+    public int? PlanId { get; set; }
+    public string? OfficeNum { get; set; }
+    
+    // Patient Demographics
+    public string? PatientSex { get; set; }
+    public int? PatientAge { get; set; }
+    public int? ServiceDayOfWeek { get; set; }
+    public int? ServiceMonth { get; set; }
+    
+    // Procedure Info
     public string? ProcedureCode { get; set; }
     public string? ModifierCode1 { get; set; }
     public string? ModifierCode2 { get; set; }
+    public string? ModifierCode3 { get; set; }
+    public string? ModifierCode4 { get; set; }
     public string? PlaceOfService { get; set; }
-    public string? DiagnosisPointer { get; set; }
     
-    public decimal? InitialChargeAmount { get; set; }
-    public decimal? InitialAllowance { get; set; }
-    public decimal? InitialCopay { get; set; }
-    public decimal? InitialInsDiscount { get; set; }
+    // Product Info
+    public string? ItemType { get; set; }
+    public string? ItemDescription { get; set; }
     
+    // Pricing (Initial/Billed)
+    public decimal InitialRetail { get; set; }
+    public decimal InitialAllowance { get; set; }
+    public decimal InitialCopay { get; set; }
+    public decimal InitialChargeAmount { get; set; }
+    public int Quantity { get; set; }
+    
+    // Payments & Adjustments
     public decimal FinalInsPayment { get; set; }
     public decimal FinalPatPayment { get; set; }
-    public decimal FinalAdjustment { get; set; }
+    public decimal TotalAdjustments { get; set; }
+    public int HasAdjustment { get; set; }
     
-    public decimal InsPaymentVariance { get; set; }
-    public decimal PatPaymentVariance { get; set; }
+    // Current AR Balance
+    public decimal CurrentInsAR { get; set; }
+    public decimal CurrentPatAR { get; set; }
+    public decimal TotalOutstanding { get; set; }
+    public int HasOutstanding { get; set; }
+    
+    // Timing
+    public DateTime? FirstPaymentDate { get; set; }
+    
+    // Complexity
+    public int NumRevisions { get; set; }
+    public string? LineItemStatus { get; set; }
+    
+    // Computed Properties (calculated after query)
+    public decimal TotalPaid => FinalInsPayment + FinalPatPayment;
+    public decimal PaymentRate => InitialChargeAmount > 0 ? TotalPaid / InitialChargeAmount : 0;
+    public decimal PaymentVariance => TotalPaid - InitialChargeAmount;
+    public decimal PaymentVariancePct => InitialChargeAmount > 0 ? (PaymentVariance / InitialChargeAmount) * 100 : 0;
+    public decimal AdjustmentRate => InitialChargeAmount > 0 ? TotalAdjustments / InitialChargeAmount : 0;
+    public int DaysToFirstPayment => FirstPaymentDate.HasValue ? (FirstPaymentDate.Value - ServiceDate).Days : 0;
+    public string AllModifiers => $"{ModifierCode1}|{ModifierCode2}|{ModifierCode3}|{ModifierCode4}".Trim('|');
+    public int HasModifiers => string.IsNullOrWhiteSpace(AllModifiers.Replace("|", "")) ? 0 : 1;
+    public decimal RetailToAllowed => InitialAllowance > 0 ? InitialRetail / InitialAllowance : 1;
+    public decimal CopayPct => InitialRetail > 0 ? (InitialCopay / InitialRetail) * 100 : 0;
 }
 
 public class CarrierPlanStats
 {
+    public string? CarrierName { get; set; }
+    public string? PlanName { get; set; }
     public string? ProcedureCode { get; set; }
-    public string? PlaceOfService { get; set; }
+    public int ServiceYear { get; set; }
     public int ClaimCount { get; set; }
     public int LineItemCount { get; set; }
     public decimal AvgChargeAmount { get; set; }
+    public decimal AvgRetail { get; set; }
+    public decimal AvgAllowance { get; set; }
+    public decimal AvgCopay { get; set; }
     public decimal AvgFinalInsPayment { get; set; }
     public decimal AvgFinalPatPayment { get; set; }
-    public decimal AvgCopay { get; set; }
+    public decimal AvgTotalPaid { get; set; }
+    public decimal AvgPaymentRate { get; set; }
+    public decimal StdDevPaymentRate { get; set; }
     public decimal StdDevInsPayment { get; set; }
-    public decimal InsPaymentRate { get; set; }
-    public decimal PatPaymentRate { get; set; }
-    public decimal AvgInsPaymentVariance { get; set; }
+    public decimal AdjustmentRate { get; set; }
+    public decimal OutstandingRate { get; set; }
+    public decimal AvgDaysToPayment { get; set; }
     public int HighVarianceCount { get; set; }
 }

@@ -81,7 +81,7 @@ public static class ComprehensiveReportExample
             Analysis = new
             {
                 report.Analysis.PaymentPatterns,
-                TopProcedures = report.Analysis.ProcedureAnalysis.TopProceduresByVolume.Take(20),
+                // TopProcedures = report.Analysis.ProcedureAnalysis.TopProceduresByVolume.Take(20),
                 TopAnomalies = report.Analysis.Anomalies.Anomalies.Take(50)
             },
             ModelPerformance = new

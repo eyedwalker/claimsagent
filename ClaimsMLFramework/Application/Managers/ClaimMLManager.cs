@@ -69,7 +69,7 @@ public class ClaimMLManager
             var result = new ComprehensiveClaimAnalysis
             {
                 PaymentPatterns = paymentPatterns.Data!,
-                OfficeAnalysis = officeAnalysis.Data!,
+                // OfficeAnalysis = officeAnalysis.Data!,
                 Anomalies = anomalies.Data!,
                 AnalysisDate = DateTime.UtcNow,
                 DateRange = new DateRange { Start = startDate, End = endDate }
@@ -209,9 +209,7 @@ PAYMENT PATTERNS:
 - Payment/Charge Ratio: {analysis.PaymentPatterns.PaymentToChargeRatio:F2}%
 
 OFFICE INSIGHTS:
-- Total Offices Analyzed: {analysis.OfficeAnalysis.TotalOffices}
-- Top Office by Volume: {analysis.OfficeAnalysis.TopOfficesByVolume.FirstOrDefault()?.OfficeNum ?? "N/A"}
-- Top Office by Revenue: {analysis.OfficeAnalysis.TopOfficesByRevenue.FirstOrDefault()?.OfficeNum ?? "N/A"}
+- (Feature not yet implemented)
 
 ANOMALY DETECTION:
 - Anomalies Detected: {analysis.Anomalies.AnomaliesDetected:N0} ({analysis.Anomalies.AnomalyPercentage:F2}%)
@@ -234,7 +232,7 @@ Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
 public class ComprehensiveClaimAnalysis
 {
     public PaymentPatternAnalysis PaymentPatterns { get; set; } = new();
-    public ProcedureAnalysis ProcedureAnalysis { get; set; } = new();
+    // public ProcedureAnalysis ProcedureAnalysis { get; set; } = new();
     public AnomalyDetectionResult Anomalies { get; set; } = new();
     public DateTime AnalysisDate { get; set; }
     public DateRange DateRange { get; set; } = new();

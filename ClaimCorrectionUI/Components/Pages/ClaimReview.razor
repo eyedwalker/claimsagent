@@ -1,0 +1,374 @@
+@page "/claim-review"
+@using ClaimCorrectionUI.Models
+@using ClaimCorrectionUI.Services
+@inject ClaimReviewService ReviewService
+@rendermode InteractiveServer
+
+<PageTitle>Claim Correction Review</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4">🔍 AI Claim Correction Review</h1>
+            <p class="lead">Review and approve AI-recommended claim corrections</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading claim data...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">
+            <strong>Error:</strong> @error
+        </div>
+    }
+    else
+    {
+        <!-- Dashboard Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Pending Review</h5>
+                        <h2 class="display-4">@stats.TotalPending</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Accepted</h5>
+                        <h2 class="display-4">@stats.TotalAccepted</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">Rejected</h5>
+                        <h2 class="display-4">@stats.TotalRejected</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Potential Recovery</h5>
+                        <h2 class="display-4">@stats.TotalPotentialRecovery.ToString("C0")</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label>Carrier Filter:</label>
+                <select class="form-select" @bind="selectedCarrier" @bind:after="FilterClaims">
+                    <option value="All">All Carriers</option>
+                    @foreach (var carrier in carriers)
+                    {
+                        <option value="@carrier">@carrier</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label>Issue Type Filter:</label>
+                <select class="form-select" @bind="selectedIssueType" @bind:after="FilterClaims">
+                    <option value="All">All Issues</option>
+                    @foreach (var issue in issueTypes)
+                    {
+                        <option value="@issue">@issue</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label>Sort By:</label>
+                <select class="form-select">
+                    <option>Correctability Score (High to Low)</option>
+                    <option>Outstanding Amount</option>
+                    <option>Days Outstanding</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Current Claim Review Card -->
+        @if (currentClaim != null)
+        {
+            <div class="card mb-4 shadow-lg">
+                <div class="card-header bg-dark text-white">
+                    <div class="row">
+                        <div class="col">
+                            <h4>📋 Claim #@currentClaim.ClaimNumber (ID: @currentClaim.ClaimId)</h4>
+                            <small>Reviewing @currentIndex of @filteredClaims.Count claims</small>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge @GetScoreBadgeClass(currentClaim.CorrectabilityScore) fs-5">
+                                Fixability: @((currentClaim.CorrectabilityScore * 100).ToString("F0"))%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Left Column: Claim Details -->
+                        <div class="col-md-6">
+                            <h5>📊 Claim Details</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Carrier:</th>
+                                    <td><strong>@currentClaim.CarrierName</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Service Date:</th>
+                                    <td>@currentClaim.ServiceDate.ToString("MM/dd/yyyy") <span class="badge bg-warning">@currentClaim.DaysOutstanding days old</span></td>
+                                </tr>
+                                <tr>
+                                    <th>Procedure:</th>
+                                    <td><code>@currentClaim.ProcedureCode</code> @currentClaim.Modifiers</td>
+                                </tr>
+                                <tr>
+                                    <th>Outstanding AR:</th>
+                                    <td><strong class="text-danger">@currentClaim.OutstandingAR.ToString("C")</strong></td>
+                                </tr>
+                            </table>
+
+                            <h6 class="mt-3">💰 Payment Analysis</h6>
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-end">Actual</th>
+                                        <th class="text-end">Predicted</th>
+                                        <th class="text-end">Gap</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th>Insurance</th>
+                                        <td class="text-end">@currentClaim.ActualInsPayment.ToString("C")</td>
+                                        <td class="text-end">@currentClaim.PredictedInsPayment.ToString("C")</td>
+                                        <td class="text-end @(currentClaim.InsPaymentGap > 0 ? "text-success" : "text-danger")">
+                                            @currentClaim.InsPaymentGap.ToString("C")
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <td class="text-end">@currentClaim.ActualPatPayment.ToString("C")</td>
+                                        <td class="text-end">@currentClaim.PredictedPatPayment.ToString("C")</td>
+                                        <td class="text-end @(currentClaim.PatPaymentGap > 0 ? "text-success" : "text-danger")">
+                                            @currentClaim.PatPaymentGap.ToString("C")
+                                        </td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <th>Total</th>
+                                        <td class="text-end"><strong>@((currentClaim.ActualInsPayment + currentClaim.ActualPatPayment).ToString("C"))</strong></td>
+                                        <td class="text-end"><strong>@((currentClaim.PredictedInsPayment + currentClaim.PredictedPatPayment).ToString("C"))</strong></td>
+                                        <td class="text-end @(currentClaim.TotalGap > 0 ? "text-success fw-bold" : "text-danger fw-bold")">
+                                            @currentClaim.TotalGap.ToString("C")
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Right Column: AI Recommendation -->
+                        <div class="col-md-6">
+                            <div class="alert alert-@GetIssueAlertClass(currentClaim.IssueType)">
+                                <h5>⚠️ Issue: @currentClaim.IssueType?.Replace("_", " ")</h5>
+                            </div>
+
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title">🤖 AI Recommendation</h5>
+                                    <p class="card-text">
+                                        <strong>@currentClaim.SuggestedAction</strong>
+                                    </p>
+                                    
+                                    <h6 class="mt-3">📈 Expected Outcome:</h6>
+                                    <ul>
+                                        <li>Payment increase: <strong class="text-success">@Math.Max(0, currentClaim.TotalGap).ToString("C")</strong></li>
+                                        <li>Success probability: <strong>@((currentClaim.CorrectabilityScore * 100).ToString("F0"))%</strong></li>
+                                        <li>Based on historical patterns for similar claims</li>
+                                    </ul>
+
+                                    <h6>📝 Notes:</h6>
+                                    <textarea class="form-control" rows="3" @bind="reviewNotes" placeholder="Add review notes..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button class="btn btn-lg btn-success me-2" @onclick="AcceptClaim">
+                                ✓ Accept
+                            </button>
+                            <button class="btn btn-lg btn-danger me-2" @onclick="RejectClaim">
+                                ✗ Reject
+                            </button>
+                            <button class="btn btn-lg btn-secondary" @onclick="SkipClaim">
+                                → Skip
+                            </button>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-primary" @onclick="PreviousClaim" disabled="@(currentIndex <= 1)">
+                                ← Previous
+                            </button>
+                            <button class="btn btn-outline-primary" @onclick="NextClaim" disabled="@(currentIndex >= filteredClaims.Count)">
+                                Next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (filteredClaims.Count == 0)
+        {
+            <div class="alert alert-info">
+                <h4>🎉 All claims reviewed!</h4>
+                <p>There are no more pending claims matching your filters.</p>
+            </div>
+        }
+
+        <!-- Progress Bar -->
+        <div class="card">
+            <div class="card-body">
+                <h6>Review Progress</h6>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: @((stats.TotalAccepted * 100.0 / (stats.TotalPending + stats.TotalAccepted + stats.TotalRejected)).ToString("F1"))%">
+                        @stats.TotalAccepted Accepted
+                    </div>
+                    <div class="progress-bar bg-danger" role="progressbar" 
+                         style="width: @((stats.TotalRejected * 100.0 / (stats.TotalPending + stats.TotalAccepted + stats.TotalRejected)).ToString("F1"))%">
+                        @stats.TotalRejected Rejected
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    Acceptance Rate: @stats.AcceptanceRate.ToString("F1")%
+                </small>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading = true;
+    private string? error;
+    private ReviewDashboardStats stats = new();
+    private List<ClaimDiscrepancy> filteredClaims = new();
+    private ClaimDiscrepancy? currentClaim;
+    private int currentIndex = 1;
+    private string? reviewNotes;
+
+    private List<string> carriers = new() { "All" };
+    private List<string> issueTypes = new() { "All" };
+    private string selectedCarrier = "All";
+    private string selectedIssueType = "All";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await ReviewService.LoadClaimsAsync();
+            carriers = ReviewService.GetUniqueCarriers();
+            issueTypes = ReviewService.GetUniqueIssueTypes();
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        stats = await ReviewService.GetDashboardStatsAsync();
+        await FilterClaims();
+    }
+
+    private async Task FilterClaims()
+    {
+        filteredClaims = await ReviewService.GetPendingClaimsAsync(
+            selectedCarrier == "All" ? null : selectedCarrier,
+            selectedIssueType == "All" ? null : selectedIssueType
+        );
+        currentIndex = 1;
+        currentClaim = filteredClaims.FirstOrDefault();
+    }
+
+    private async Task AcceptClaim()
+    {
+        if (currentClaim != null)
+        {
+            await ReviewService.AcceptClaimAsync(currentClaim.ClaimId, "Current User", reviewNotes);
+            reviewNotes = null;
+            await LoadDataAsync();
+        }
+    }
+
+    private async Task RejectClaim()
+    {
+        if (currentClaim != null)
+        {
+            await ReviewService.RejectClaimAsync(currentClaim.ClaimId, "Current User", reviewNotes);
+            reviewNotes = null;
+            await LoadDataAsync();
+        }
+    }
+
+    private void SkipClaim()
+    {
+        NextClaim();
+    }
+
+    private void NextClaim()
+    {
+        if (currentIndex < filteredClaims.Count)
+        {
+            currentIndex++;
+            currentClaim = filteredClaims[currentIndex - 1];
+            reviewNotes = null;
+        }
+    }
+
+    private void PreviousClaim()
+    {
+        if (currentIndex > 1)
+        {
+            currentIndex--;
+            currentClaim = filteredClaims[currentIndex - 1];
+            reviewNotes = null;
+        }
+    }
+
+    private string GetScoreBadgeClass(decimal score)
+    {
+        return score >= 0.8m ? "bg-success" : score >= 0.5m ? "bg-warning" : "bg-secondary";
+    }
+
+    private string GetIssueAlertClass(string? issueType)
+    {
+        return issueType switch
+        {
+            "CLAIM_DENIED" => "danger",
+            "MISSING_MODIFIER" => "warning",
+            "UNDERPAYMENT" => "warning",
+            "TIMELY_FILING" => "danger",
+            _ => "info"
+        };
+    }
+}

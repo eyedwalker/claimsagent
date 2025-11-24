@@ -52,16 +52,16 @@ public class ClaimPredictionEngine
             }
 
             var claims = claimsResult.Data
-                .Where(c => c.ClaimChargeAmt.HasValue && 
-                           c.ClaimPaymentAmt.HasValue &&
-                           c.ClaimChargeAmt > 0)
+                .Where(c => c.TotalChargeAmount.HasValue && 
+                           c.AmountPaid.HasValue &&
+                           c.TotalChargeAmount > 0)
                 .Select(c => new ClaimTrainingData
                 {
-                    ChargeAmount = (float)c.ClaimChargeAmt!.Value,
-                    PaymentAmount = (float)c.ClaimPaymentAmt!.Value,
-                    PatientResponsibility = (float)(c.PatientResponsibilityAmt ?? 0),
-                    ProviderId = c.ProviderID,
-                    StatusCode = c.ClaimStatusCd ?? "UNKNOWN"
+                    ChargeAmount = (float)c.TotalChargeAmount!.Value,
+                    PaymentAmount = (float)c.AmountPaid!.Value,
+                    PatientResponsibility = (float)(c.TotalCopay ?? 0),
+                    ProviderId = c.RenderingProviderId ?? "UNKNOWN",
+                    StatusCode = "PAID"
                 })
                 .ToList();
 
@@ -190,13 +190,13 @@ public class ClaimPredictionEngine
             }
 
             var trainingData = claimsResult.Data
-                .Where(c => c.ClaimChargeAmt.HasValue && c.ClaimPaymentAmt.HasValue)
+                .Where(c => c.TotalChargeAmount.HasValue && c.AmountPaid.HasValue)
                 .Select(c => new DenialRiskTrainingData
                 {
-                    ChargeAmount = (float)c.ClaimChargeAmt!.Value,
-                    ProviderId = c.ProviderID,
-                    StatusCode = c.ClaimStatusCd ?? "UNKNOWN",
-                    IsDenied = c.ClaimPaymentAmt == 0 || c.ClaimPaymentAmt == null
+                    ChargeAmount = (float)c.TotalChargeAmount!.Value,
+                    ProviderId = c.RenderingProviderId,
+                    StatusCode = "PAID",
+                    IsDenied = c.AmountPaid == 0 || c.AmountPaid == null
                 })
                 .ToList();
 

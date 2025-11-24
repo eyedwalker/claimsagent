@@ -1,0 +1,42 @@
+{
+  "categorical_features": [
+    "CarrierName",
+    "PlanName",
+    "ProcedureCode",
+    "PatientSex",
+    "AgeGroup"
+  ],
+  "numerical_features": [
+    "PatientAge",
+    "ServiceDayOfWeek",
+    "ServiceMonth",
+    "YearsSince2020",
+    "HasAdjustment",
+    "IsWeekend",
+    "IsQ4",
+    "AvgFinalInsPayment",
+    "AvgFinalPatPayment",
+    "AvgPaymentRate",
+    "StdDevInsPayment",
+    "OutstandingRate"
+  ],
+  "all_features": [
+    "CarrierName",
+    "PlanName",
+    "ProcedureCode",
+    "PatientSex",
+    "AgeGroup",
+    "PatientAge",
+    "ServiceDayOfWeek",
+    "ServiceMonth",
+    "YearsSince2020",
+    "HasAdjustment",
+    "IsWeekend",
+    "IsQ4",
+    "AvgFinalInsPayment",
+    "AvgFinalPatPayment",
+    "AvgPaymentRate",
+    "StdDevInsPayment",
+    "OutstandingRate"
+  ]
+}

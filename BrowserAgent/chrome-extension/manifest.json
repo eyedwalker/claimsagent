@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "AI Claims Assistant",
+  "version": "1.0.0",
+  "description": "AI-powered claim analysis and recommendations for Eyefinity",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://pm-ci.eyefinity.com/*",
+    "https://pm.eyefinity.com/*",
+    "http://localhost:5000/*",
+    "http://localhost:5002/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pm-ci.eyefinity.com/*",
+        "https://pm.eyefinity.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["injector.js"],
+      "matches": [
+        "https://pm-ci.eyefinity.com/*",
+        "https://pm.eyefinity.com/*"
+      ]
+    }
+  ]
+}

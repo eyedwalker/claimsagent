@@ -1,21 +1,21 @@
 @page "/models"
 @rendermode InteractiveServer
+@using ClaimsMLFramework.Domain
+@using ClaimsMLFramework.Application.Services
+@inject MLModelService ModelService
+@inject ILogger<Models> Logger
 
 <PageTitle>ML Models</PageTitle>
 
 <h1>Machine Learning Models</h1>
 
-<div class="alert alert-info mt-4">
-    <h4>🤖 Coming in Phase 2 & 3!</h4>
-    <p>This page will manage and display ML model performance:</p>
-    <ul>
-        <li>Train new payment prediction models</li>
-        <li>View model accuracy metrics (MAE, MAPE, R²)</li>
-        <li>Compare model versions</li>
-        <li>Test predictions on sample data</li>
-        <li>Deploy models to production</li>
-    </ul>
-</div>
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @(statusMessage.Contains("Error") ? "alert-danger" : "alert-success") alert-dismissible fade show">
+        @statusMessage
+        <button type="button" class="btn-close" @onclick="() => statusMessage = null"></button>
+    </div>
+}
 
 <div class="row mt-4">
     <div class="col-md-6">
@@ -24,22 +24,65 @@
                 <h5>📈 Model Performance (Preview)</h5>
             </div>
             <div class="card-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Model</th>
-                            <th>Carrier</th>
-                            <th>MAE</th>
-                            <th>MAPE</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td colspan="5" class="text-center text-muted">No models trained yet</td>
-                        </tr>
-                    </tbody>
-                </table>
+                @if (isLoadingModels)
+                {
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading models...</span>
+                        </div>
+                        <p class="mt-2">Loading models...</p>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Trained</th>
+                                <th>MAE (Ins)</th>
+                                <th>R² (Ins)</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (trainedModels?.Any() == true)
+                            {
+                                @foreach (var model in trainedModels)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@model.ModelName</strong><br/>
+                                            <small class="text-muted">@model.ModelType</small>
+                                        </td>
+                                        <td>@model.TrainedDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td>@model.InsPayment_MAE.ToString("F2")</td>
+                                        <td>@model.InsPayment_R2.ToString("F3")</td>
+                                        <td>
+                                            <span class="badge bg-@(model.Status == "Active" ? "success" : "secondary")">
+                                                @model.Status
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => ViewModelDetails(model)">
+                                                Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No models trained yet. Train your first model using the form →
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
             </div>
         </div>
     </div>
@@ -51,26 +94,268 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label class="form-label">Select Carrier:</label>
-                    <select class="form-select" disabled>
-                        <option>-- Select a carrier --</option>
+                    <label class="form-label">Model Name:</label>
+                    <input class="form-control" @bind="newModelName" placeholder="e.g., Model_VSP_2025" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Carrier Filter (Optional):</label>
+                    <select class="form-select" @bind="selectedCarrier">
+                        <option value="">All Carriers</option>
+                        <option value="VSP">VSP</option>
+                        <option value="EYEMED">EyeMed</option>
+                        <option value="DAVIS VISION">Davis Vision</option>
+                        <option value="UNITED HEALTH CARE">United Health Care</option>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Model Type:</label>
-                    <select class="form-select" disabled>
-                        <option>XGBoost</option>
-                        <option>LightGBM</option>
-                        <option>Random Forest</option>
+                    <select class="form-select" @bind="selectedModelType">
+                        <option value="XGBoost">XGBoost</option>
+                        <option value="RandomForest">Random Forest</option>
                     </select>
                 </div>
-                <button class="btn btn-primary" disabled>Train Model</button>
-                <p class="text-muted mt-3"><small>Available after Phase 1 data extraction completes</small></p>
+                <button class="btn btn-primary" @onclick="TrainNewModelAsync" disabled="@isTraining">
+                    @if (isTraining)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        <span>Training...</span>
+                    }
+                    else
+                    {
+                        <span>Train Model</span>
+                    }
+                </button>
+                @if (isTraining)
+                {
+                    <p class="text-info mt-3">
+                        <small>⏳ Training in progress... This may take several minutes.</small>
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Testing Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>🧪 Test Predictions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Carrier:</label>
+                        <select class="form-select" @bind="testCarrier">
+                            <option value="VSP">VSP</option>
+                            <option value="EYEMED">EYEMED</option>
+                            <option value="SPECTERA">SPECTERA</option>
+                            <option value="DAVIS">DAVIS</option>
+                            <option value="SUPERIOR">SUPERIOR</option>
+                            <option value="AVESIS">AVESIS</option>
+                            <option value="NVA">NVA</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Plan:</label>
+                        <select class="form-select" @bind="testPlan">
+                            <option value="VSP CHOICE">VSP CHOICE</option>
+                            <option value="VSP SIGNATURE">VSP SIGNATURE</option>
+                            <option value="EYEMED MANUAL PLAN">EYEMED MANUAL PLAN</option>
+                            <option value="SPECTERA PLAN">SPECTERA PLAN</option>
+                            <option value="DAVIS VISION">DAVIS VISION</option>
+                            <option value="SUPERIOR VISION">SUPERIOR VISION</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Procedure Code:</label>
+                        <select class="form-select" @bind="testProcCode">
+                            <option value="92014">92014 - Comp Eye Exam (New)</option>
+                            <option value="92015">92015 - Eye Exam</option>
+                            <option value="92004">92004 - Comp Eye Exam</option>
+                            <option value="92012">92012 - Eye Exam (Est)</option>
+                            <option value="V2020">V2020 - Single Vision Frames</option>
+                            <option value="V2100">V2100 - Sphere Single Vision</option>
+                            <option value="V2200">V2200 - Sphere Bifocal</option>
+                            <option value="V2300">V2300 - Sphere Trifocal</option>
+                            <option value="V2500">V2500 - Contact Lens</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Patient Age:</label>
+                        <input type="number" class="form-control" @bind="testAge" min="1" max="120" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-success w-100" @onclick="TestPredictionAsync" disabled="@isTesting">
+                            @if (isTesting)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                            }
+                            else
+                            {
+                                <span>Test</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+                @if (testResult != null)
+                {
+                    <div class="alert alert-info mt-3">
+                        <strong>Prediction Results:</strong><br/>
+                        <div class="row mt-2">
+                            <div class="col-md-4">
+                                <strong>Insurance Payment:</strong> $@testResult.PredictedInsPayment.ToString("N2")
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Patient Payment:</strong> $@testResult.PredictedPatPayment.ToString("N2")
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Confidence:</strong> @testResult.Confidence.ToString("P0")
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     </div>
 </div>
 
 @code {
-    // Will implement model training and evaluation in Phase 2
+    private List<MLModelInfo>? trainedModels;
+    private bool isLoadingModels = true;
+    private bool isTraining = false;
+    private bool isTesting = false;
+    private string? statusMessage;
+    
+    // Training form
+    private string newModelName = $"Model_{DateTime.Now:yyyyMMdd}";
+    private string selectedCarrier = "";
+    private string selectedModelType = "XGBoost";
+    
+    // Testing form
+    private string testCarrier = "VSP";
+    private string testPlan = "VSP CHOICE";
+    private string testProcCode = "92014";
+    private int testAge = 45;
+    private TestPredictionResult? testResult;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadModelsAsync();
+    }
+    
+    private async Task LoadModelsAsync()
+    {
+        try
+        {
+            isLoadingModels = true;
+            var result = await ModelService.GetModelsAsync();
+            
+            if (result.IsSuccess)
+            {
+                trainedModels = result.Data;
+                Logger.LogInformation("Loaded {Count} models", trainedModels?.Count ?? 0);
+            }
+            else
+            {
+                statusMessage = $"Error loading models: {result.ErrorMessage}";
+                Logger.LogWarning("Failed to load models: {Error}", result.ErrorMessage);
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error: {ex.Message}";
+            Logger.LogError(ex, "Exception loading models");
+        }
+        finally
+        {
+            isLoadingModels = false;
+        }
+    }
+    
+    private async Task TrainNewModelAsync()
+    {
+        try
+        {
+            isTraining = true;
+            statusMessage = "Training started... This may take several minutes.";
+            
+            var request = new TrainModelRequest
+            {
+                ModelName = newModelName,
+                ModelType = selectedModelType,
+                CarrierFilter = string.IsNullOrEmpty(selectedCarrier) ? null : selectedCarrier
+            };
+            
+            var result = await ModelService.TrainModelAsync(request);
+            
+            if (result.IsSuccess)
+            {
+                statusMessage = $"✅ Model trained successfully: {result.Data}";
+                await LoadModelsAsync(); // Refresh the list
+            }
+            else
+            {
+                statusMessage = $"Error training model: {result.ErrorMessage}";
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error: {ex.Message}";
+            Logger.LogError(ex, "Exception training model");
+        }
+        finally
+        {
+            isTraining = false;
+        }
+    }
+    
+    private async Task TestPredictionAsync()
+    {
+        try
+        {
+            isTesting = true;
+            testResult = null;
+            
+            var request = new TestPredictionRequest
+            {
+                CarrierName = testCarrier,
+                PlanName = testPlan,
+                ProcedureCode = testProcCode,
+                ServiceYear = DateTime.Now.Year,
+                PatientAge = testAge,
+                PatientSex = "U",
+                ServiceDayOfWeek = (int)DateTime.Now.DayOfWeek + 1,
+                ServiceMonth = DateTime.Now.Month,
+                HasAdjustment = 0
+            };
+            
+            var result = await ModelService.TestPredictionAsync(request);
+            
+            if (result.IsSuccess)
+            {
+                testResult = result.Data;
+            }
+            else
+            {
+                statusMessage = $"Error testing prediction: {result.ErrorMessage}";
+            }
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error: {ex.Message}";
+            Logger.LogError(ex, "Exception testing prediction");
+        }
+        finally
+        {
+            isTesting = false;
+        }
+    }
+    
+    private void ViewModelDetails(MLModelInfo model)
+    {
+        statusMessage = $"Model Details: {model.ModelName} | Trained: {model.TrainedDate:g} | Samples: {model.TrainingSamples}";
+    }
 }

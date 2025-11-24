@@ -56,25 +56,29 @@ public static class AnalysisExample
         }
 
         // 2. Procedure Analysis
+        // Console.WriteLine("2. Top Procedures by Volume");
+        // Console.WriteLine("   " + new string('-', 50));
+        // var procResult = await analysisEngine.AnalyzeProceduresAsync(10);
+        // if (procResult.IsSuccess && procResult.Data != null)
+        // {
+        //     Console.WriteLine($"   {"Code",-15} {"Volume",-10} {"Avg Charge",-15} {"Reimb %",-10}");
+        //     Console.WriteLine("   " + new string('-', 50));
+            
+        //     foreach (var proc in procResult.Data.TopProceduresByVolume.Take(5))
+        //     {
+        //         Console.WriteLine($"   {proc.ProcedureCode,-15} {proc.Volume,-10:N0} ${proc.AvgChargeAmount,-14:N2} {proc.ReimbursementRate,-10:F2}%");
+        //     }
+        //     Console.WriteLine();
+        // }
+        // else
+        // {
+        //     Console.WriteLine($"   Error: {procResult.ErrorMessage}\n");
+        // }
         Console.WriteLine("2. Top Procedures by Volume");
         Console.WriteLine("   " + new string('-', 50));
-        var procResult = await analysisEngine.AnalyzeProceduresAsync(10);
-        
-        if (procResult.IsSuccess && procResult.Data != null)
-        {
-            Console.WriteLine($"   {"Code",-15} {"Volume",-10} {"Avg Charge",-15} {"Reimb %",-10}");
-            Console.WriteLine("   " + new string('-', 50));
-            
-            foreach (var proc in procResult.Data.TopProceduresByVolume.Take(5))
-            {
-                Console.WriteLine($"   {proc.ProcedureCode,-15} {proc.Volume,-10:N0} ${proc.AvgChargeAmount,-14:N2} {proc.ReimbursementRate,-10:F2}%");
-            }
-            Console.WriteLine();
-        }
-        else
-        {
-            Console.WriteLine($"   Error: {procResult.ErrorMessage}\n");
-        }
+        // var procResult = await analysisEngine.AnalyzeProceduresAsync(10);
+        // Feature not yet implemented
+        Console.WriteLine("   (Feature not yet implemented)\n");
 
         // 3. Anomaly Detection
         Console.WriteLine("3. Anomaly Detection");

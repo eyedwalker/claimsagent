@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Claims Agent Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .recommendations-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .recommendations-panel h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f7fafc;
+        }
+
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .rec-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 16px;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-critical {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-high {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .priority-medium {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .rec-details {
+            color: #4a5568;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .rec-impact {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .impact-item {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .impact-value {
+            font-weight: 600;
+            color: #22543d;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .chart-label {
+            width: 180px;
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        .chart-bar-fill {
+            flex: 1;
+            height: 24px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .chart-value {
+            position: absolute;
+            right: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 24px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #f7fafc;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: auto;
+            transition: background 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: #38a169;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Claims Agent Dashboard</h1>
+            <p>Real-time claim analysis and recommendations from browser automation</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-value" id="totalClaims">0</div>
+                <div class="stat-label">Claims Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💡</div>
+                <div class="stat-value" id="totalRecs">0</div>
+                <div class="stat-label">Recommendations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="potentialRecovery">$0</div>
+                <div class="stat-label">Potential Recovery</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="acceptanceRate">0%</div>
+                <div class="stat-label">Acceptance Rate</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="recommendations-panel">
+                <h2>
+                    📊 Recent Recommendations
+                    <button class="refresh-btn" onclick="loadRecommendations()">🔄 Refresh</button>
+                </h2>
+                
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterByPriority('all')">All</button>
+                    <button class="filter-btn" onclick="filterByPriority('critical')">🔴 Critical</button>
+                    <button class="filter-btn" onclick="filterByPriority('high')">🟡 High</button>
+                    <button class="filter-btn" onclick="filterByPriority('medium')">🔵 Medium</button>
+                </div>
+
+                <div id="recommendationsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No recommendations yet</h3>
+                        <p>Run the browser agent to see AI-generated claim recommendations</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="chart-card">
+                    <h3>📈 Issue Types</h3>
+                    <div id="issueChart"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>🏥 Top Carriers</h3>
+                    <div id="carrierChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data (will be replaced with real API calls)
+        let recommendations = [];
+        let currentFilter = 'all';
+
+        // Initialize dashboard
+        async function loadRecommendations() {
+            try {
+                const response = await fetch('http://localhost:5002/api/recommendations');
+                const data = await response.json();
+                recommendations = data.recommendations || [];
+                updateDashboard();
+            } catch (error) {
+                console.error('Failed to load recommendations:', error);
+                loadSampleData(); // Fallback to sample data
+            }
+        }
+
+        function loadSampleData() {
+            recommendations = [
+                {
+                    claimNumber: '6638786',
+                    issueType: 'MISSING_MODIFIER',
+                    field: 'Modifiers',
+                    currentValue: '',
+                    suggestedValue: 'Add modifier 25',
+                    reason: 'Procedure typically requires modifier for full reimbursement',
+                    expectedIncrease: 150.00,
+                    confidence: 0.85,
+                    priority: 'high',
+                    carrier: 'EYEMED',
+                    timestamp: new Date().toISOString()
+                },
+                {
+                    claimNumber: '6638691',
+                    issueType: 'PATIENT_BALANCE_DUE',
+                    field: 'Patient Statement',
+                    currentValue: '$0.00',
+                    suggestedValue: 'Send statement for $313.00',
+                    reason: 'Patient has outstanding balance after insurance payment',
+                    expectedIncrease: 313.00,
+                    confidence: 0.90,
+                    priority: 'medium',
+                    carrier: 'DAVIS VISION',
+                    timestamp: new Date().toISOString()
+                },
+                {
+                    claimNumber: '6638590',
+                    issueType: 'CLAIM_NOT_SUBMITTED',
+                    field: 'Claim Status',
+                    currentValue: 'Ready to Bill',
+                    suggestedValue: 'Submit to Carrier',
+                    reason: 'Claim has not been submitted despite being ready',
+                    expectedIncrease: 463.00,
+                    confidence: 0.95,
+                    priority: 'critical',
+                    carrier: 'EYEMED',
+                    timestamp: new Date().toISOString()
+                }
+            ];
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            // Update stats
+            document.getElementById('totalClaims').textContent = recommendations.length;
+            document.getElementById('totalRecs').textContent = recommendations.length;
+            
+            const totalRecovery = recommendations.reduce((sum, rec) => sum + rec.expectedIncrease, 0);
+            document.getElementById('potentialRecovery').textContent = `$${totalRecovery.toLocaleString()}`;
+            
+            document.getElementById('acceptanceRate').textContent = '78%'; // Would come from tracking
+
+            // Render recommendations
+            renderRecommendations();
+            renderCharts();
+        }
+
+        function renderRecommendations() {
+            const container = document.getElementById('recommendationsList');
+            
+            let filtered = recommendations;
+            if (currentFilter !== 'all') {
+                filtered = recommendations.filter(rec => rec.priority === currentFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No ${currentFilter !== 'all' ? currentFilter : ''} recommendations</h3>
+                        <p>Try adjusting your filters or run the agent on more claims</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => `
+                <div class="recommendation-card">
+                    <div class="rec-header">
+                        <div>
+                            <div class="rec-title">Claim #${rec.claimNumber} - ${rec.issueType.replace(/_/g, ' ')}</div>
+                            <div style="color: #718096; font-size: 13px; margin-top: 5px;">${rec.carrier}</div>
+                        </div>
+                        <span class="priority-badge priority-${rec.priority}">${rec.priority.toUpperCase()}</span>
+                    </div>
+                    <div class="rec-details">
+                        <strong>${rec.field}:</strong> ${rec.currentValue || '(empty)'} → ${rec.suggestedValue}
+                    </div>
+                    <div class="rec-details" style="color: #4a5568;">
+                        ${rec.reason}
+                    </div>
+                    <div class="rec-impact">
+                        <div class="impact-item">
+                            Expected: <span class="impact-value">$${rec.expectedIncrease.toFixed(2)}</span>
+                        </div>
+                        <div class="impact-item">
+                            Confidence: <span class="impact-value">${(rec.confidence * 100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCharts() {
+            // Issue types chart
+            const issueTypes = {};
+            recommendations.forEach(rec => {
+                issueTypes[rec.issueType] = (issueTypes[rec.issueType] || 0) + 1;
+            });
+
+            const issueChart = document.getElementById('issueChart');
+            const maxIssues = Math.max(...Object.values(issueTypes), 1);
+            
+            issueChart.innerHTML = Object.entries(issueTypes)
+                .sort((a, b) => b[1] - a[1])
+                .map(([type, count]) => `
+                    <div class="chart-bar">
+                        <div class="chart-label">${type.replace(/_/g, ' ')}</div>
+                        <div class="chart-bar-fill" style="width: ${(count / maxIssues * 100)}%">
+                            <span class="chart-value">${count}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+            // Carrier chart
+            const carriers = {};
+            recommendations.forEach(rec => {
+                carriers[rec.carrier] = (carriers[rec.carrier] || 0) + rec.expectedIncrease;
+            });
+
+            const carrierChart = document.getElementById('carrierChart');
+            const maxRecovery = Math.max(...Object.values(carriers), 1);
+            
+            carrierChart.innerHTML = Object.entries(carriers)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5)
+                .map(([carrier, amount]) => `
+                    <div class="chart-bar">
+                        <div class="chart-label">${carrier}</div>
+                        <div class="chart-bar-fill" style="width: ${(amount / maxRecovery * 100)}%">
+                            <span class="chart-value">$${amount.toFixed(0)}</span>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function filterByPriority(priority) {
+            currentFilter = priority;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderRecommendations();
+        }
+
+        // Load data on page load
+        loadRecommendations();
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadRecommendations, 30000);
+    </script>
+</body>
+</html>

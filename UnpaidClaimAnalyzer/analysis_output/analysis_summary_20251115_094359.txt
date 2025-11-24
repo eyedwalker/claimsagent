@@ -1,0 +1,280 @@
+═══════════════════════════════════════════════════════════════
+  UNPAID CLAIM ANALYSIS SUMMARY
+  Analysis Date: 2025-11-15 09:43:59
+═══════════════════════════════════════════════════════════════
+
+Total Claims Analyzed:     100
+Claims with Discrepancies: 100
+Total Outstanding AR:      $445,527.00
+Potential Recovery:        $-510,660.00
+
+Priority Breakdown:
+  High Priority   (>80% fixable):  0
+  Medium Priority (50-80%):        0
+  Low Priority    (<50%):          100
+
+Issue Type Breakdown:
+  PATIENT_BALANCE_DUE               100 claims
+
+Carrier AR Breakdown:
+  AETNA                          $53,000.00
+  MEDICARE OF NEBRASKA - WPS     $51,800.00
+  UNITED HEALTH CARE             $48,002.00
+  MEDICARE OF CALIFORNIA SOUTHERN  J1 $33,600.00
+  CIGNA                          $27,370.00
+  MEDICARE OF ALASKA NORIDIAN    $26,500.00
+  BCBS OF ALASKA PREMERA         $23,000.00
+  EYEMED                         $17,349.00
+  MEDICARE OF NORTH CAROLINA - J11 $14,000.00
+  BLUE SHIELD OF CALIFORNIA      $13,800.00
+  MEDICARE OF CALIFORNIA NORTHERN  J1 $12,464.00
+  MEDICARE OF MICHIGAN - WPS     $12,000.00
+  VSP                            $10,751.00
+  HUMANA                         $10,055.00
+  BLUE CROSS BLUE SHIELD OF NEBRASKA $7,500.00
+  MEDICARE OF TEXAS - NOVITAS    $7,000.00
+  HEALTH TEAM ADVANTAGE          $7,000.00
+  AARP MEDICARE ADVANTAGE FROM UHC $6,068.00
+  BLUE CROSS BLUE SHIELD OF MICHIGAN $6,000.00
+  TRIWEST                        $5,500.00
+  BLUE CROSS BLUE SHIELD OF TEXAS $4,000.00
+  PRIMARY VISION CARE SERVICE    $3,600.00
+  BUCKEYE COMMUNITY HEALTH PLAN  $3,600.00
+  UNITED HEALTHCARE MEDICARE SOLUTIONS $3,500.00
+  MEDICARE OF SOUTH CAROLINA - J11 $3,500.00
+  BLUE CROSS BLUE SHIELD OF SOUTH CAROLINA $3,500.00
+  BLUE CROSS BLUE SHIELD OF NORTH CAROLINA $3,500.00
+  MEDICARE OF MISSISSIPPI - NOVITAS $3,300.00
+  UMR                            $3,200.00
+  ESSENCE HEALTHCARE             $3,034.00
+  MISSOURI MEDICARE              $3,034.00
+  PROGRESSIVE AUTO               $3,000.00
+  DAVIS VISION                   $3,000.00
+  SPECTERA - VISION ONLY         $3,000.00
+  MEDICARE OF VIRGINIA J11       $3,000.00
+  PRIORITY HEALTH                $3,000.00
+
+═══════════════════════════════════════════════════════════════
+  TOP 20 HIGH-PRIORITY CLAIMS FOR REVIEW
+═══════════════════════════════════════════════════════════════
+
+Claim #35555692 (ID: 35555692)
+  Carrier: UNITED HEALTH CARE
+  Procedure: 15823 
+  Service Date: 2025-07-21 (117 days old)
+  Expected Payment: $0.00
+  Actual Payment: $4000.00
+  Gap: $-4000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 20%
+  Action: Send patient statement
+
+Claim #35555786 (ID: 35555786)
+  Carrier: MEDICARE OF NEBRASKA - WPS
+  Procedure: 15823 
+  Service Date: 2025-07-21 (117 days old)
+  Expected Payment: $0.00
+  Actual Payment: $4000.00
+  Gap: $-4000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 20%
+  Action: Send patient statement
+
+Claim #35472357 (ID: 35472357)
+  Carrier: VSP
+  Procedure: V2531 
+  Service Date: 2025-07-22 (116 days old)
+  Expected Payment: $0.00
+  Actual Payment: $4000.00
+  Gap: $-4000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 20%
+  Action: Send patient statement
+
+Claim #35408065 (ID: 35408065)
+  Carrier: BLUE SHIELD OF CALIFORNIA
+  Procedure: 66984 
+  Service Date: 2025-07-18 (120 days old)
+  Expected Payment: $0.00
+  Actual Payment: $6900.00
+  Gap: $-6900.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 20%
+  Action: Send patient statement
+
+Claim #34715965 (ID: 34715965)
+  Carrier: PROGRESSIVE AUTO
+  Procedure: J0588 
+  Service Date: 2025-05-20 (179 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #34819345 (ID: 34819345)
+  Carrier: DAVIS VISION
+  Procedure: V2531 
+  Service Date: 2025-05-20 (179 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #34333178 (ID: 34333178)
+  Carrier: EYEMED
+  Procedure: 92072 
+  Service Date: 2025-05-27 (172 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #34820184 (ID: 34820184)
+  Carrier: SPECTERA - VISION ONLY
+  Procedure: V2531 
+  Service Date: 2025-06-05 (163 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35198892 (ID: 35198892)
+  Carrier: MEDICARE OF NEBRASKA - WPS
+  Procedure: J0178 
+  Service Date: 2025-06-05 (163 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35297627 (ID: 35297627)
+  Carrier: HUMANA
+  Procedure: J0178 
+  Service Date: 2025-06-09 (159 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #34591911 (ID: 34591911)
+  Carrier: EYEMED
+  Procedure: 92072 
+  Service Date: 2025-06-09 (159 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #34603789 (ID: 34603789)
+  Carrier: MEDICARE OF TEXAS - NOVITAS
+  Procedure: 65778 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35304717 (ID: 35304717)
+  Carrier: MEDICARE OF NEBRASKA - WPS
+  Procedure: J0178 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35069123 (ID: 35069123)
+  Carrier: MEDICARE OF MICHIGAN - WPS
+  Procedure: 65820 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35065989 (ID: 35065989)
+  Carrier: PRIORITY HEALTH
+  Procedure: 65820 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35308754 (ID: 35308754)
+  Carrier: MEDICARE OF NEBRASKA - WPS
+  Procedure: J0178 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35054115 (ID: 35054115)
+  Carrier: MEDICARE OF MICHIGAN - WPS
+  Procedure: 65820 
+  Service Date: 2025-06-10 (158 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3000.00
+  Gap: $-3000.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35183817 (ID: 35183817)
+  Carrier: UNITED HEALTH CARE
+  Procedure: 66984 
+  Service Date: 2025-06-09 (159 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3034.00
+  Gap: $-3034.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35390823 (ID: 35390823)
+  Carrier: AARP MEDICARE ADVANTAGE FROM UHC
+  Procedure: 66984 
+  Service Date: 2025-06-17 (151 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3034.00
+  Gap: $-3034.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+
+Claim #35509691 (ID: 35509691)
+  Carrier: UNITED HEALTH CARE
+  Procedure: 66984 
+  Service Date: 2025-06-23 (145 days old)
+  Expected Payment: $0.00
+  Actual Payment: $3034.00
+  Gap: $-3034.00
+  Issue: PATIENT_BALANCE_DUE
+  Fixability: 0%
+  Action: Send patient statement
+

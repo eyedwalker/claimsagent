@@ -15,7 +15,7 @@
 
 <!-- Search Section -->
 <div class="row mt-4">
-    <div class="col-md-8">
+    <div class="col-md-6">
         <div class="card">
             <div class="card-header">
                 <h5>Search for Claim</h5>
@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card">
             <div class="card-header">
                 <h5>Quick Stats</h5>
@@ -54,7 +54,73 @@
             </div>
         </div>
     </div>
+
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Pick</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-sm btn-outline-primary w-100 mb-2" @onclick="LoadRecentClaims">
+                    <span class="bi bi-list"></span> Show Recent Claims
+                </button>
+                <p class="text-muted small">Load sample claims to pick from</p>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Claim Picker Section -->
+@if (recentClaims.Any())
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>📋 Recent Claims - Pick One</h5>
+                    <div>
+                        <input type="text" class="form-control form-control-sm d-inline-block" style="width: 200px;" 
+                               placeholder="Filter by carrier..." @bind="carrierFilter" @bind:event="oninput" @onkeyup="FilterClaims" />
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover">
+                            <thead class="sticky-top bg-white">
+                                <tr>
+                                    <th>Claim ID</th>
+                                    <th>Service Date</th>
+                                    <th>Carrier</th>
+                                    <th>Plan</th>
+                                    <th>Office</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in filteredClaims.Take(50))
+                                {
+                                    <tr>
+                                        <td><strong>@claim.ClaimId</strong></td>
+                                        <td>@claim.ServiceDate</td>
+                                        <td>@claim.CarrierName</td>
+                                        <td>@claim.PlanName</td>
+                                        <td>@claim.OfficeNum</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-success" @onclick="() => SelectClaim(claim.ClaimId)">
+                                                Select
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted mt-2">Showing @filteredClaims.Count claims (filtered from @recentClaims.Count)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @if (claimInfo != null)
 {
@@ -119,75 +185,95 @@
                 <div class="card-body">
                     @if (lineItems.Any())
                     {
-                        @foreach (var item in lineItems)
-                        {
-                            <div class="card mb-3 @(selectedLineItemId == item.LineItemId ? "border-primary" : "")">
-                                <div class="card-header d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>Line Item ID: @item.LineItemId</strong>
-                                        <span class="ms-3">Procedure: <span class="badge bg-info">@(item.ProcedureCode ?? "N/A")</span></span>
-                                        @if (item.CurrentState != null)
-                                        {
-                                            <span class="ms-2 badge bg-secondary">@item.CurrentState</span>
-                                        }
-                                    </div>
-                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => LoadLineItemHistory(item.LineItemId)">
-                                        View History
-                                    </button>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-3">
-                                            <h6>Initial Filed</h6>
-                                            <p>Charge: <strong>$@(item.ChargeAmount?.ToString("N2") ?? "0.00")</strong></p>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <h6>Final Payments</h6>
-                                            <p>Insurance: <strong class="text-success">$@(item.FinalInsPayment?.ToString("N2") ?? "0.00")</strong></p>
-                                            <p>Patient: <strong class="text-info">$@(item.FinalPatPayment?.ToString("N2") ?? "0.00")</strong></p>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <h6>Adjustments</h6>
-                                            <p>Total: <strong class="text-warning">$@(item.TotalAdjustments?.ToString("N2") ?? "0.00")</strong></p>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <h6>Current AR</h6>
-                                            <p>Insurance: $@(item.InsAR?.ToString("N2") ?? "0.00")</p>
-                                            <p>Patient: $@(item.PatAR?.ToString("N2") ?? "0.00")</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Variance Analysis -->
-                                    @{
-                                        var totalFiled = item.ChargeAmount ?? 0;
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Item Type</th>
+                                        <th>Item Description</th>
+                                        <th>Proc. Code</th>
+                                        <th>Modifiers</th>
+                                        <th>Status</th>
+                                        <th>Qty</th>
+                                        <th>Retail</th>
+                                        <th>Allowed</th>
+                                        <th>Copay</th>
+                                        <th>Charge</th>
+                                        <th>Paid</th>
+                                        <th>Outstanding</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in lineItems)
+                                    {
                                         var totalPaid = (item.FinalInsPayment ?? 0) + (item.FinalPatPayment ?? 0);
-                                        var variance = totalPaid - totalFiled;
-                                        var variancePercent = totalFiled > 0 ? (variance / totalFiled) * 100 : 0;
+                                        var modifiers = string.Join(", ", new[] { item.ModifierCode1, item.ModifierCode2, item.ModifierCode3, item.ModifierCode4 }
+                                            .Where(m => !string.IsNullOrWhiteSpace(m)));
+                                        
+                                        <tr class="@(selectedLineItemId == item.LineItemId ? "table-primary" : "")">
+                                            <td>@(item.ItemType ?? "-")</td>
+                                            <td><small>@(item.ItemDescription ?? "-")</small></td>
+                                            <td><strong>@(item.ProcedureCode ?? "-")</strong></td>
+                                            <td><small>@(string.IsNullOrWhiteSpace(modifiers) ? "-" : modifiers)</small></td>
+                                            <td><span class="badge bg-secondary">@(item.CurrentState ?? "N/A")</span></td>
+                                            <td class="text-end">@(item.Quantity?.ToString("N0") ?? "1")</td>
+                                            <td class="text-end">@(item.Retail.HasValue ? "$" + item.Retail.Value.ToString("N2") : "-")</td>
+                                            <td class="text-end">@(item.Allowed.HasValue ? "$" + item.Allowed.Value.ToString("N2") : "-")</td>
+                                            <td class="text-end">@(item.Copay.HasValue ? "$" + item.Copay.Value.ToString("N2") : "-")</td>
+                                            <td class="text-end">@(item.Charge.HasValue ? "$" + item.Charge.Value.ToString("N2") : "-")</td>
+                                            <td class="text-end"><strong class="text-success">$@totalPaid.ToString("N2")</strong></td>
+                                            <td class="text-end">
+                                                @{
+                                                    var actualOutstanding = (item.InsAR ?? 0) + (item.PatAR ?? 0);
+                                                    var outstandingClass = actualOutstanding > 0 ? "text-danger" : "text-success";
+                                                }
+                                                <strong class="@outstandingClass">$@actualOutstanding.ToString("N2")</strong>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" @onclick="() => LoadLineItemHistory(item.LineItemId)">
+                                                    <span class="bi bi-clock-history"></span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        
+                                        @* Expanded detail row when selected *@
+                                        @if (selectedLineItemId == item.LineItemId)
+                                        {
+                                            <tr class="table-info">
+                                                <td colspan="13">
+                                                    <div class="p-2">
+                                                        <strong>Line Item ID:</strong> @item.LineItemId
+                                                        <span class="ms-3"><strong>Place of Service:</strong> @(item.PlaceOfService ?? "N/A")</span>
+                                                        <div class="mt-2">
+                                                            <strong>Payment Breakdown:</strong>
+                                                            Insurance: <span class="text-success">$@(item.FinalInsPayment?.ToString("N2") ?? "0.00")</span> | 
+                                                            Patient: <span class="text-info">$@(item.FinalPatPayment?.ToString("N2") ?? "0.00")</span> | 
+                                                            Adjustments: <span class="text-warning">$@(item.TotalAdjustments?.ToString("N2") ?? "0.00")</span>
+                                                        </div>
+                                                        @if (Math.Abs(item.TotalAdjustments ?? 0) > 0.01m)
+                                                        {
+                                                            <div class="mt-2">
+                                                                <strong class="text-warning">⚠️ This line item has adjustments!</strong> Click history to see details.
+                                                            </div>
+                                                        }
+                                                        <div class="mt-2">
+                                                            <strong>AR Balance:</strong>
+                                                            Insurance AR: $@(item.InsAR?.ToString("N2") ?? "0.00") | 
+                                                            Patient AR: $@(item.PatAR?.ToString("N2") ?? "0.00")
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
                                     }
-                                    <div class="row mt-3 pt-3 border-top">
-                                        <div class="col-md-12">
-                                            <h6>Variance Analysis:</h6>
-                                            <div class="d-flex justify-content-between">
-                                                <div>
-                                                    <strong>Filed:</strong> $@totalFiled.ToString("N2")
-                                                </div>
-                                                <div>→</div>
-                                                <div>
-                                                    <strong>Paid:</strong> $@totalPaid.ToString("N2")
-                                                </div>
-                                                <div>=</div>
-                                                <div>
-                                                    <strong>Variance:</strong> 
-                                                    <span class="badge @(variance == 0 ? "bg-success" : variance > 0 ? "bg-warning" : "bg-danger")">
-                                                        $@variance.ToString("N2") (@variancePercent.ToString("F1")%)
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        }
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="alert alert-info mt-3">
+                            <strong>💡 Tip:</strong> Click the <span class="bi bi-clock-history"></span> button to view transaction and version history for each line item
+                        </div>
                     }
                     else
                     {
@@ -214,14 +300,28 @@
                                     <th>Date</th>
                                     <th>Type</th>
                                     <th>Amount</th>
-                                    <th>Description</th>
+                                    <th>Reason / Description</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var trans in lineItemTransactions.OrderBy(t => t.TransDate))
+                                @foreach (var trans in lineItemTransactions.OrderBy(t => t.TransactionDate))
                                 {
+                                    var reasonDesc = "";
+                                    if (!string.IsNullOrWhiteSpace(trans.AdjustmentTypeDesc))
+                                    {
+                                        reasonDesc = $"Adj: {trans.AdjustmentTypeDesc} (ID: {trans.AdjustmentReasonID})";
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(trans.WriteoffReasonDesc))
+                                    {
+                                        reasonDesc = $"Write-off: {trans.WriteoffReasonDesc} (ID: {trans.WriteoffReasonID})";
+                                    }
+                                    else if (trans.AdjustmentReasonID > 0 || trans.WriteoffReasonID > 0)
+                                    {
+                                        reasonDesc = $"Adj Reason: {trans.AdjustmentReasonID}, Write-off Reason: {trans.WriteoffReasonID}";
+                                    }
+                                    
                                     <tr>
-                                        <td>@trans.TransDate?.ToString("MM/dd/yyyy")</td>
+                                        <td>@trans.TransactionDate?.ToString("MM/dd/yyyy")</td>
                                         <td>
                                             <span class="badge @GetTransTypeBadge(trans.TransTypeId)">
                                                 @GetTransTypeName(trans.TransTypeId)
@@ -232,7 +332,16 @@
                                                 $@trans.Amount.ToString("N2")
                                             </strong>
                                         </td>
-                                        <td>@trans.TransDescription</td>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(reasonDesc))
+                                            {
+                                                <span class="text-warning"><strong>@reasonDesc</strong></span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
@@ -269,7 +378,7 @@
                                 @foreach (var version in lineItemVersions.OrderBy(v => v.ModifiedDate))
                                 {
                                     <tr class="@(version.IsCurrent ? "table-success" : "")">
-                                        <td>@version.LineDetailId</td>
+                                        <td>@version.ClaimDetailDataId</td>
                                         <td><strong>@version.ProcedureCode</strong></td>
                                         <td>$@(version.ChargeAmount?.ToString("N2") ?? "N/A")</td>
                                         <td>@version.ServiceDate?.ToString("MM/dd/yyyy")</td>
@@ -303,12 +412,78 @@
     private int? selectedLineItemId = null;
     private List<TransactionHistory> lineItemTransactions = new();
     private List<LineItemVersion> lineItemVersions = new();
+    private List<ClaimSummary> recentClaims = new();
+    private List<ClaimSummary> filteredClaims = new();
+    private string carrierFilter = "";
 
     private string? connectionString;
 
     protected override void OnInitialized()
     {
         connectionString = Configuration.GetConnectionString("Blink");
+    }
+
+    private void LoadRecentClaims()
+    {
+        var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "..", "ClaimsFeatureExtractor", "output");
+        var claimsFile = Path.Combine(outputDir, "fully_paid_claims.csv");
+
+        if (!File.Exists(claimsFile))
+        {
+            errorMessage = "Claims CSV file not found. Run the extractor first.";
+            return;
+        }
+
+        try
+        {
+            recentClaims.Clear();
+            var lines = File.ReadLines(claimsFile).Skip(1).Take(500); // Load 500 recent claims
+
+            foreach (var line in lines)
+            {
+                var parts = line.Split(',');
+                if (parts.Length > 7)
+                {
+                    recentClaims.Add(new ClaimSummary
+                    {
+                        ClaimId = parts[0],
+                        ServiceDate = parts[1],
+                        CarrierName = parts[4],
+                        PlanName = parts[6],
+                        OfficeNum = parts[7]
+                    });
+                }
+            }
+
+            filteredClaims = recentClaims;
+            errorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading claims: {ex.Message}";
+        }
+    }
+
+    private void FilterClaims()
+    {
+        if (string.IsNullOrWhiteSpace(carrierFilter))
+        {
+            filteredClaims = recentClaims;
+        }
+        else
+        {
+            filteredClaims = recentClaims
+                .Where(c => c.CarrierName.Contains(carrierFilter, StringComparison.OrdinalIgnoreCase) ||
+                           c.PlanName.Contains(carrierFilter, StringComparison.OrdinalIgnoreCase) ||
+                           c.OfficeNum.Contains(carrierFilter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private async Task SelectClaim(string claimId)
+    {
+        searchClaimId = claimId;
+        await SearchClaim();
     }
 
     private async Task SearchClaim()
@@ -366,24 +541,39 @@
                 return;
             }
 
-            // Get line items
+            // Get line items with product details from InvoiceDet and InvoiceInsuranceDet
             var lineItemSql = @"
                 SELECT 
                     li.LineItemId,
                     li.CurrentState,
                     bld.ProcedureCode,
-                    bld.ChargeAmount,
+                    MAX(ISNULL(iid.Modifier1, '')) AS ModifierCode1,
+                    MAX(ISNULL(iid.Modifier2, '')) AS ModifierCode2,
+                    MAX(ISNULL(iid.Modifier3, '')) AS ModifierCode3,
+                    MAX(ISNULL(iid.Modifier4, '')) AS ModifierCode4,
+                    MAX(ISNULL(iid.Quantity, 1)) AS Quantity,
+                    '' AS PlaceOfService,
+                    0 AS ChargeAmount,
                     ISNULL(SUM(CASE WHEN bt.TransTypeId = 1 THEN bt.Amount ELSE 0 END), 0) AS FinalInsPayment,
                     ISNULL(SUM(CASE WHEN bt.TransTypeId = 2 THEN bt.Amount ELSE 0 END), 0) AS FinalPatPayment,
-                    ISNULL(SUM(CASE WHEN bt.TransTypeId IN (3,4,5) THEN bt.Amount ELSE 0 END), 0) AS TotalAdjustments,
+                    ISNULL(SUM(CASE WHEN bt.TransTypeId NOT IN (1,2) THEN bt.Amount ELSE 0 END), 0) AS TotalAdjustments,
                     ar.InsAR,
-                    ar.PatAR
+                    ar.PatAR,
+                    MAX(CAST(ISNULL(invd.ItemType, 0) AS VARCHAR)) AS ItemType,
+                    MAX(ISNULL(li.ItemDescription, '')) AS ItemDescription,
+                    MAX(ISNULL(iid.Retail, 0)) AS Retail,
+                    MAX(ISNULL(iid.Allowance, 0)) AS Allowed,
+                    MAX(ISNULL(iid.Copay, 0)) AS Copay,
+                    MAX(ISNULL(iid.Receivable, 0)) AS Charge,
+                    MAX(ISNULL(iid.Receivable, 0)) AS Outstanding
                 FROM BillingClaimLineItem li WITH (NOLOCK)
                 INNER JOIN BillingLineDetails bld WITH (NOLOCK) ON bld.LineItemId = li.LineItemId AND bld.IsCurrent = 1
                 LEFT JOIN BillingTransaction bt WITH (NOLOCK) ON bt.LineItemId = li.LineItemId
                 LEFT JOIN BillingLineItemCurrentAR ar WITH (NOLOCK) ON ar.LineItemId = li.LineItemId
+                LEFT JOIN InvoiceDet invd WITH (NOLOCK) ON invd.OrderNum = li.OrderNum AND invd.LineNum = li.InvoiceDetailLineNum
+                LEFT JOIN InvoiceInsuranceDet iid WITH (NOLOCK) ON iid.InvoiceDetailID = invd.ID
                 WHERE li.ClaimId = @ClaimId
-                GROUP BY li.LineItemId, li.CurrentState, bld.ProcedureCode, bld.ChargeAmount, ar.InsAR, ar.PatAR
+                GROUP BY li.LineItemId, li.CurrentState, bld.ProcedureCode, ar.InsAR, ar.PatAR
                 ORDER BY li.LineItemId";
 
             lineItems = (await connection.QueryAsync<LineItemDetail>(lineItemSql, new { ClaimId = claimId })).ToList();
@@ -404,26 +594,31 @@
         {
             using var connection = new SqlConnection(connectionString);
 
-            // Get transactions
+            // Get transactions with adjustment/writeoff descriptions
             var transSql = @"
                 SELECT 
-                    TransDate,
-                    TransTypeId,
-                    Amount,
-                    TransDescription
-                FROM BillingTransaction WITH (NOLOCK)
-                WHERE LineItemId = @LineItemId
-                ORDER BY TransDate";
+                    bt.TransactionDate,
+                    bt.TransTypeId,
+                    bt.Amount,
+                    bt.AdjustmentReasonID,
+                    bt.WriteoffReasonID,
+                    bat.Description AS AdjustmentTypeDesc,
+                    bwr.Description AS WriteoffReasonDesc
+                FROM BillingTransaction bt WITH (NOLOCK)
+                LEFT JOIN BillingAdjustmentType bat WITH (NOLOCK) ON bat.AdjustmentType = bt.AdjustmentReasonID
+                LEFT JOIN BillingWriteoffReason bwr WITH (NOLOCK) ON bwr.ID = bt.WriteoffReasonID
+                WHERE bt.LineItemId = @LineItemId
+                ORDER BY bt.TransactionDate";
 
             lineItemTransactions = (await connection.QueryAsync<TransactionHistory>(transSql, new { LineItemId = lineItemId })).ToList();
 
             // Get all versions (not just current)
             var versionSql = @"
                 SELECT 
-                    LineDetailId,
+                    ClaimDetailDataId,
                     ProcedureCode,
-                    ChargeAmount,
-                    ServiceDate,
+                    Charge AS ChargeAmount,
+                    DateOfService AS ServiceDate,
                     IsCurrent,
                     ModifiedDate
                 FROM BillingLineDetails WITH (NOLOCK)
@@ -447,7 +642,14 @@
             3 => "Adjustment",
             4 => "Write-off",
             5 => "Refund",
-            _ => $"Type {transTypeId}"
+            6 => "Adjustment (Type 6)",
+            7 => "Adjustment (Type 7)",
+            8 => "Adjustment (Type 8)",
+            11 => "Other Transaction (11)",
+            17 => "Other Transaction (17)",
+            18 => "Reversal (18)",
+            19 => "Other Transaction (19)",
+            _ => $"Transaction Type {transTypeId}"
         };
     }
 
@@ -455,12 +657,14 @@
     {
         return transTypeId switch
         {
-            1 => "bg-success",
-            2 => "bg-info",
-            3 => "bg-warning",
-            4 => "bg-secondary",
-            5 => "bg-danger",
-            _ => "bg-light"
+            1 => "bg-success",      // Insurance Payment - green
+            2 => "bg-info",         // Patient Payment - blue
+            3 => "bg-warning",      // Adjustment - yellow
+            4 => "bg-secondary",    // Write-off - gray
+            5 => "bg-danger",       // Refund - red
+            6 or 7 or 8 => "bg-warning",  // Other adjustments - yellow
+            18 => "bg-danger",      // Reversal - red
+            _ => "bg-dark text-white"  // Unknown - dark
         };
     }
 
@@ -484,29 +688,56 @@
         public int LineItemId { get; set; }
         public string? CurrentState { get; set; }
         public string? ProcedureCode { get; set; }
+        public string? ModifierCode1 { get; set; }
+        public string? ModifierCode2 { get; set; }
+        public string? ModifierCode3 { get; set; }
+        public string? ModifierCode4 { get; set; }
+        public decimal? Quantity { get; set; }
+        public string? PlaceOfService { get; set; }
         public decimal? ChargeAmount { get; set; }
         public decimal? FinalInsPayment { get; set; }
         public decimal? FinalPatPayment { get; set; }
         public decimal? TotalAdjustments { get; set; }
         public decimal? InsAR { get; set; }
         public decimal? PatAR { get; set; }
+        
+        // Product details from InvoiceDetail
+        public string? ItemType { get; set; }
+        public string? ItemDescription { get; set; }
+        public decimal? Retail { get; set; }
+        public decimal? Allowed { get; set; }
+        public decimal? Copay { get; set; }
+        public decimal? Charge { get; set; }
+        public decimal? Outstanding { get; set; }
     }
 
     private class TransactionHistory
     {
-        public DateTime? TransDate { get; set; }
+        public DateTime? TransactionDate { get; set; }
         public int TransTypeId { get; set; }
         public decimal Amount { get; set; }
-        public string? TransDescription { get; set; }
+        public int? AdjustmentReasonID { get; set; }
+        public int? WriteoffReasonID { get; set; }
+        public string? AdjustmentTypeDesc { get; set; }
+        public string? WriteoffReasonDesc { get; set; }
     }
 
     private class LineItemVersion
     {
-        public int LineDetailId { get; set; }
+        public int ClaimDetailDataId { get; set; }
         public string? ProcedureCode { get; set; }
         public decimal? ChargeAmount { get; set; }
         public DateTime? ServiceDate { get; set; }
         public bool IsCurrent { get; set; }
         public DateTime? ModifiedDate { get; set; }
+    }
+
+    private class ClaimSummary
+    {
+        public string ClaimId { get; set; } = "";
+        public string ServiceDate { get; set; } = "";
+        public string CarrierName { get; set; } = "";
+        public string PlanName { get; set; } = "";
+        public string OfficeNum { get; set; } = "";
     }
 }
