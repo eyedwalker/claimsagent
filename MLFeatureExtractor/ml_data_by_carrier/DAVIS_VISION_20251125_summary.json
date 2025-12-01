@@ -1,0 +1,26 @@
+{
+  "carrier_name": "DAVIS VISION",
+  "timestamp": "20251125",
+  "total_items": 420555,
+  "unique_claims": 113742,
+  "unique_plans": 47,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-26 09:25:01"
+  },
+  "item_type_distribution": {
+    "Coating": 89295,
+    "LensBase": 85889,
+    "Frame": 78315,
+    "MaterialAddon": 68173,
+    "StyleAddon": 34917,
+    "Other": 28240,
+    "ColorCoatAddon": 28040,
+    "ExtrasTreatments": 7686
+  },
+  "avg_coverage": {
+    "insurance_rate": 0.256483238805464,
+    "patient_rate": 0.7435167611945361
+  },
+  "file_size_mb": 97.03476619720459
+}

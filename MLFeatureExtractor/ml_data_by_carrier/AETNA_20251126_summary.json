@@ -1,0 +1,32 @@
+{
+  "carrier_name": "AETNA",
+  "timestamp": "20251126",
+  "total_items": 20213,
+  "unique_claims": 6698,
+  "unique_plans": 26,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-21 12:13:50"
+  },
+  "item_type_distribution": {
+    "LensBase": 6170,
+    "Frame": 4553,
+    "Coating": 3380,
+    "MaterialAddon": 2799,
+    "StyleAddon": 1147,
+    "Other": 979,
+    "ColorCoatAddon": 831,
+    "ExtrasTreatments": 354
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 142.3724845396527,
+    "avg_patient_payment": 78.20828674615348,
+    "avg_retail": 145.55117498639487,
+    "avg_allowed": 112.49385642903084
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 24.962166952947136,
+    "actual_patient_rate": 11.587257688970807
+  },
+  "file_size_mb": 4.760490417480469
+}

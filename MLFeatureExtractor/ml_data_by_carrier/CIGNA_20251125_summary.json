@@ -1,0 +1,26 @@
+{
+  "carrier_name": "CIGNA",
+  "timestamp": "20251125",
+  "total_items": 2293,
+  "unique_claims": 792,
+  "unique_plans": 25,
+  "date_range": {
+    "start": "2024-01-02 10:51:17",
+    "end": "2025-07-17 15:49:16"
+  },
+  "item_type_distribution": {
+    "LensBase": 602,
+    "Frame": 455,
+    "Coating": 359,
+    "Other": 319,
+    "MaterialAddon": 310,
+    "ColorCoatAddon": 107,
+    "StyleAddon": 103,
+    "ExtrasTreatments": 38
+  },
+  "avg_coverage": {
+    "insurance_rate": 0.2514443413432683,
+    "patient_rate": 0.7485556586567316
+  },
+  "file_size_mb": 0.49524497985839844
+}

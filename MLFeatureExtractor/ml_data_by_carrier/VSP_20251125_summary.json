@@ -1,0 +1,26 @@
+{
+  "carrier_name": "VSP",
+  "timestamp": "20251125",
+  "total_items": 271304,
+  "unique_claims": 138305,
+  "unique_plans": 32,
+  "date_range": {
+    "start": "2025-04-29 09:04:41",
+    "end": "2025-07-26 14:52:04"
+  },
+  "item_type_distribution": {
+    "Frame": 85183,
+    "Other": 48355,
+    "LensBase": 48123,
+    "Coating": 39098,
+    "MaterialAddon": 18519,
+    "StyleAddon": 17848,
+    "ColorCoatAddon": 9282,
+    "ExtrasTreatments": 4896
+  },
+  "avg_coverage": {
+    "insurance_rate": 0.6164524935229482,
+    "patient_rate": 0.38354750647705205
+  },
+  "file_size_mb": 61.144365310668945
+}

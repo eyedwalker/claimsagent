@@ -1,0 +1,26 @@
+{
+  "carrier_name": "ICARE HEALTH SOLUTIONS",
+  "timestamp": "20251125",
+  "total_items": 42355,
+  "unique_claims": 15038,
+  "unique_plans": 4,
+  "date_range": {
+    "start": "2024-01-02 08:10:20",
+    "end": "2025-07-25 11:06:32"
+  },
+  "item_type_distribution": {
+    "LensBase": 16489,
+    "Frame": 12846,
+    "MaterialAddon": 4433,
+    "Coating": 2783,
+    "ColorCoatAddon": 2358,
+    "StyleAddon": 2248,
+    "Other": 781,
+    "ExtrasTreatments": 417
+  },
+  "avg_coverage": {
+    "insurance_rate": 0.09651545051995163,
+    "patient_rate": 0.9034845494800484
+  },
+  "file_size_mb": 9.928628921508789
+}

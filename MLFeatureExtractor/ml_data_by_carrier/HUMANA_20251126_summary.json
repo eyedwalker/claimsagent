@@ -1,0 +1,32 @@
+{
+  "carrier_name": "HUMANA",
+  "timestamp": "20251126",
+  "total_items": 1341,
+  "unique_claims": 483,
+  "unique_plans": 11,
+  "date_range": {
+    "start": "2024-01-02 11:41:33",
+    "end": "2025-07-11 00:00:00"
+  },
+  "item_type_distribution": {
+    "LensBase": 518,
+    "Frame": 364,
+    "MaterialAddon": 150,
+    "Coating": 104,
+    "StyleAddon": 97,
+    "ColorCoatAddon": 42,
+    "Other": 37,
+    "ExtrasTreatments": 29
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 114.5624832214765,
+    "avg_patient_payment": 32.76251304996272,
+    "avg_retail": 132.39373601789708,
+    "avg_allowed": 105.07284116331095
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.980879759487213,
+    "actual_patient_rate": 0.6230729104589876
+  },
+  "file_size_mb": 0.3164691925048828
+}

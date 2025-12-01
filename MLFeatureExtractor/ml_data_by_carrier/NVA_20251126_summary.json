@@ -1,0 +1,32 @@
+{
+  "carrier_name": "NVA",
+  "timestamp": "20251126",
+  "total_items": 68134,
+  "unique_claims": 19898,
+  "unique_plans": 4,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-25 09:20:32"
+  },
+  "item_type_distribution": {
+    "LensBase": 16863,
+    "Frame": 13606,
+    "Coating": 12249,
+    "MaterialAddon": 9317,
+    "StyleAddon": 5524,
+    "Other": 5251,
+    "ColorCoatAddon": 4146,
+    "ExtrasTreatments": 1178
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 100.61170370152934,
+    "avg_patient_payment": 26.462875950333167,
+    "avg_retail": 146.57724454750934,
+    "avg_allowed": 103.42522030117122
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.7413420451266804,
+    "actual_patient_rate": 0.1598378261543905
+  },
+  "file_size_mb": 15.87020206451416
+}

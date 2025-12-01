@@ -1,0 +1,137 @@
+/Users/daviwa2@vsp.com/Claims Assistant/MLModelTraining/train_item_level_models.py:59: DtypeWarning: Columns (13,14) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(latest_file)
+/Users/daviwa2@vsp.com/Claims Assistant/MLModelTraining/train_item_level_models.py:96: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df_clean['PatientAge'].fillna(df_clean['PatientAge'].median(), inplace=True)
+/Users/daviwa2@vsp.com/Claims Assistant/MLModelTraining/train_item_level_models.py:97: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df_clean['PatientSex'].fillna('U', inplace=True)
+/Users/daviwa2@vsp.com/Claims Assistant/MLModelTraining/train_item_level_models.py:98: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df_clean['OfficeNum'].fillna('Unknown', inplace=True)
+======================================================================
+  ITEM-LEVEL PAYMENT PREDICTION - ML MODEL TRAINING
+======================================================================
+
+[1/8] Loading item-level data...
+  Loading: item_level_features_20251125_101849.csv
+  ✓ Loaded 798,561 item records
+  ✓ Item types: ['Frame' 'LensBase' 'Other' 'MaterialAddon' 'Coating' 'ColorCoatAddon'
+ 'ExtrasTreatments' 'StyleAddon']
+  ✓ Loaded 6,296 carrier/plan/item statistics
+
+[2/8] Cleaning data...
+  ✓ Filtered to ['Frame', 'LensBase', 'MaterialAddon', 'ColorCoatAddon', 'Coating']
+  ✓ Clean dataset: 642,499 records
+  ✓ Distribution:
+     LensBase: 214,077
+     Frame: 160,718
+     Coating: 118,975
+     MaterialAddon: 110,320
+     ColorCoatAddon: 38,409
+
+[3/8] Preparing features...
+  ✓ Categorical features: 4
+  ✓ Numerical features: 18
+
+[4/8] Encoding categorical features...
+  ✓ Total features: 22
+
+[5/8] Splitting train/test sets...
+  ✓ Training set: 513,999 samples
+  ✓ Test set: 128,500 samples
+
+[6/8] Training unified models (all item types)...
+
+  [A] Training Insurance Benefit Model...
+    - XGBoost...
+      MAE: $11.26  |  RMSE: $22.11  |  R²: 0.8859
+
+  [B] Training Patient Responsibility Model...
+    - XGBoost...
+      MAE: $10.75  |  RMSE: $21.95  |  R²: 0.8407
+
+[7/8] Training item-type specific models...
+
+  [Frame]
+    Training samples: 128,573
+    Test samples: 32,145
+    - Insurance model...
+      MAE: $11.90  |  R²: 0.9008
+    - Patient model...
+      MAE: $11.40  |  R²: 0.7785
+
+  [LensBase]
+    Training samples: 171,311
+    Test samples: 42,766
+    - Insurance model...
+      MAE: $12.58  |  R²: 0.8778
+    - Patient model...
+      MAE: $12.31  |  R²: 0.7957
+
+  [MaterialAddon]
+    Training samples: 88,319
+    Test samples: 22,001
+    - Insurance model...
+      MAE: $8.42  |  R²: 0.8420
+    - Patient model...
+      MAE: $8.10  |  R²: 0.7867
+
+  [ColorCoatAddon]
+    Training samples: 30,901
+    Test samples: 7,508
+    - Insurance model...
+      MAE: $13.72  |  R²: 0.7576
+    - Patient model...
+      MAE: $13.27  |  R²: 0.7230
+
+  [Coating]
+    Training samples: 94,895
+    Test samples: 24,080
+    - Insurance model...
+      MAE: $9.71  |  R²: 0.8723
+    - Patient model...
+      MAE: $9.27  |  R²: 0.7543
+
+[8/8] Saving models and results...
+  ✓ Saved models to models/item_level/
+  ✓ Saved results to results/item_level/
+
+======================================================================
+  TRAINING COMPLETE!
+======================================================================
+
+Model Performance Summary:
+                                MAE       RMSE        R2
+Unified_Insurance         11.259883  22.107651  0.885938
+Unified_Patient           10.751733  21.948328  0.840675
+Frame_Insurance           11.903260  24.385645  0.900835
+Frame_Patient             11.396935  24.309776  0.778516
+LensBase_Insurance        12.578372  24.124546  0.877774
+LensBase_Patient          12.307458  24.137276  0.795725
+MaterialAddon_Insurance    8.417953  15.194832  0.842001
+MaterialAddon_Patient      8.096031  15.000367  0.786690
+ColorCoatAddon_Insurance  13.723373  24.543050  0.757575
+ColorCoatAddon_Patient    13.267614  24.415442  0.722964
+Coating_Insurance          9.706196  19.951797  0.872304
+Coating_Patient            9.270901  19.794610  0.754298
+
+Files created:
+  - models/item_level/xgb_insurance_unified.pkl
+  - models/item_level/xgb_patient_unified.pkl
+  - Item-specific models for: Frame, LensBase, MaterialAddon, ColorCoatAddon, Coating
+  - models/item_level/label_encoders.pkl, scaler.pkl
+  - results/item_level/model_results.csv
+======================================================================

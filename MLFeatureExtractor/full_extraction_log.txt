@@ -1,0 +1,94 @@
+/Users/daviwa2@vsp.com/Claims Assistant/MLFeatureExtractor/extract_item_level_features.py:114: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  df = pd.read_sql(query, conn)
+======================================================================
+Item-Level Claims Payment Prediction - Feature Extraction
+======================================================================
+✅ Connected to database successfully!
+
+📊 Extracting ITEM-LEVEL features from claims (start date: 2024-01-01)...
+🔄 Executing query (this may take several minutes)...
+✅ Extracted 50,000 items from 12,803 claims
+
+🔧 Engineering item-level features...
+✅ Engineered 50 total features
+
+📈 Calculating Carrier/Plan/ItemType statistics...
+✅ Added 1,765 carrier/plan/item-type combinations
+
+🧹 Cleaning item-level data...
+  Initial rows: 50000
+  Retail > 0: 50000
+  Insurance >= 0: 49943
+  Patient >= 0: 39656
+  Age 0-120: 0
+  After RetailPrice filter: 50000
+  After InsuranceBenefit filter: 49943
+  After PatientResp filter: 39599
+  Records with valid age: 0 / 39599
+  WARNING: All ages invalid, setting to default age 40
+⚠️  Removed 10,588 invalid records (21.2%)
+✅ Clean dataset: 39,412 items
+
+💾 Item-level features saved: ml_data_item_level/item_level_features_20251125_094456.csv
+   Shape: 39,412 rows × 63 columns
+💾 Item-type statistics saved: ml_data_item_level/item_type_stats_20251125_094456.csv
+
+📖 Generating data summary...
+✅ Data summary saved: ml_data_item_level/item_level_features_20251125_094456_summary.json
+
+📊 Summary Statistics:
+   Date range: 2025-07-24 14:11:12 to 2025-07-26 23:35:04
+   Unique claims: 12,569
+   Unique carriers: 253
+   Unique plans: 408
+
+📦 Item Type Distribution:
+   LensBase: 10,551 items
+   Frame: 8,769 items
+   Coating: 6,057 items
+   MaterialAddon: 5,582 items
+   Other: 3,242 items
+   StyleAddon: 2,378 items
+   ColorCoatAddon: 1,945 items
+   ExtrasTreatments: 888 items
+
+💰 Average Coverage by Item Type:
+   Frame:
+      Avg Retail: $226.45
+      Avg Insurance: $110.53 (39.7% coverage)
+      Avg Patient: $115.92
+   LensBase:
+      Avg Retail: $121.29
+      Avg Insurance: $63.78 (47.6% coverage)
+      Avg Patient: $57.51
+   Other:
+      Avg Retail: $288.44
+      Avg Insurance: $150.67 (42.9% coverage)
+      Avg Patient: $137.77
+   MaterialAddon:
+      Avg Retail: $73.38
+      Avg Insurance: $38.75 (51.3% coverage)
+      Avg Patient: $34.63
+   Coating:
+      Avg Retail: $101.97
+      Avg Insurance: $64.49 (59.7% coverage)
+      Avg Patient: $37.48
+   ColorCoatAddon:
+      Avg Retail: $128.61
+      Avg Insurance: $77.81 (60.9% coverage)
+      Avg Patient: $50.80
+   ExtrasTreatments:
+      Avg Retail: $35.34
+      Avg Insurance: $19.86 (59.7% coverage)
+      Avg Patient: $15.49
+   StyleAddon:
+      Avg Retail: $215.39
+      Avg Insurance: $116.75 (50.3% coverage)
+      Avg Patient: $98.64
+
+✅ Item-level feature extraction complete!
+
+📁 Output files:
+   - ml_data_item_level/item_level_features_20251125_094456.csv
+   - ml_data_item_level/item_type_stats_20251125_094456.csv
+   - ml_data_item_level/item_level_features_20251125_094456_summary.json

@@ -1,0 +1,32 @@
+{
+  "carrier_name": "AVESIS",
+  "timestamp": "20251126",
+  "total_items": 38933,
+  "unique_claims": 13851,
+  "unique_plans": 2,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-22 15:04:03"
+  },
+  "item_type_distribution": {
+    "LensBase": 10676,
+    "Frame": 9258,
+    "Coating": 5716,
+    "MaterialAddon": 5132,
+    "Other": 4463,
+    "StyleAddon": 1851,
+    "ColorCoatAddon": 1339,
+    "ExtrasTreatments": 498
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 81.34366116148256,
+    "avg_patient_payment": 33.58302134436082,
+    "avg_retail": 129.63828089281586,
+    "avg_allowed": 85.29113040351373
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.7192215059382819,
+    "actual_patient_rate": 0.30572067350301296
+  },
+  "file_size_mb": 9.299309730529785
+}

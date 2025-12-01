@@ -1,0 +1,81 @@
+{
+  "metadata": {
+    "generated_date": "2025-11-25T09:42:46.541806",
+    "num_items": 0,
+    "num_claims": 0,
+    "num_carriers": 0,
+    "num_plans": 0,
+    "date_range": {
+      "start": null,
+      "end": null
+    }
+  },
+  "item_types": {
+    "distribution": {},
+    "avg_retail_by_type": {},
+    "avg_insurance_by_type": {},
+    "avg_patient_by_type": {}
+  },
+  "coverage_patterns": {
+    "avg_benefit_coverage_rate": NaN,
+    "avg_patient_resp_rate": NaN,
+    "frames_avg_coverage": 0,
+    "lenses_avg_coverage": 0,
+    "coatings_avg_coverage": 0
+  },
+  "top_carriers": {},
+  "feature_groups": {
+    "identifiers": [
+      "ClaimId",
+      "LineItemId",
+      "InvoiceDetailId"
+    ],
+    "item_info": [
+      "ItemTypeId",
+      "ItemTypeName",
+      "ItemID",
+      "ItemDescription"
+    ],
+    "pricing": [
+      "RetailPrice",
+      "AllowedAmount",
+      "CopayAmount",
+      "Quantity"
+    ],
+    "targets": [
+      "InsuranceBenefit",
+      "PatientResponsibility",
+      "BilledAmount"
+    ],
+    "carrier_plan": [
+      "CarrierName",
+      "PlanName",
+      "CarrierId",
+      "PlanId"
+    ],
+    "procedure": [
+      "ProcedureCode",
+      "Modifier1",
+      "Modifier2",
+      "Modifier3",
+      "Modifier4"
+    ],
+    "demographics": [
+      "PatientAge",
+      "PatientSex",
+      "AgeGroup"
+    ],
+    "timing": [
+      "ServiceDate",
+      "ServiceYear",
+      "ServiceMonth",
+      "ServiceDayOfWeek"
+    ],
+    "engineered": [
+      "BenefitCoverageRate",
+      "PatientRespRate",
+      "CopayPct",
+      "AllowanceRatio"
+    ]
+  }
+}

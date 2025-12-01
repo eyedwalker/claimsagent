@@ -1,0 +1,23 @@
+Item-Level Model Training Summary
+Generated: 2025-11-25 10:24:29
+======================================================================
+
+Training Data: 513,999 samples
+Test Data: 128,500 samples
+Features: 22
+Item Types: Frame, LensBase, MaterialAddon, ColorCoatAddon, Coating
+
+Model Results:
+                                MAE       RMSE        R2
+Unified_Insurance         11.259883  22.107651  0.885938
+Unified_Patient           10.751733  21.948328  0.840675
+Frame_Insurance           11.903260  24.385645  0.900835
+Frame_Patient             11.396935  24.309776  0.778516
+LensBase_Insurance        12.578372  24.124546  0.877774
+LensBase_Patient          12.307458  24.137276  0.795725
+MaterialAddon_Insurance    8.417953  15.194832  0.842001
+MaterialAddon_Patient      8.096031  15.000367  0.786690
+ColorCoatAddon_Insurance  13.723373  24.543050  0.757575
+ColorCoatAddon_Patient    13.267614  24.415442  0.722964
+Coating_Insurance          9.706196  19.951797  0.872304
+Coating_Patient            9.270901  19.794610  0.754298

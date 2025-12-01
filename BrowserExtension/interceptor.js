@@ -38,13 +38,16 @@ window.XMLHttpRequest = function() {
                         const data = JSON.parse(this.responseText);
                         console.log('📊 Response data:', data);
                         
-                        // Send to content script via custom event
-                        window.dispatchEvent(new CustomEvent('eyefinity-pricing-response', {
-                            detail: {
-                                request: body ? JSON.parse(body) : null,
-                                response: data
-                            }
-                        }));
+                        // Send to content script via postMessage (crosses MAIN/ISOLATED world boundary)
+                        const message = {
+                            type: 'eyefinity-pricing-response',
+                            request: body ? JSON.parse(body) : null,
+                            response: data
+                        };
+                        
+                        console.log('📤 Posting message to content script...');
+                        window.postMessage(message, '*');
+                        console.log('📤 Message posted!');
                     } catch (e) {
                         console.error('❌ Parse error:', e);
                     }

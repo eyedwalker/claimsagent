@@ -1,0 +1,32 @@
+{
+  "carrier_name": "VSP MEDICAID",
+  "timestamp": "20251126",
+  "total_items": 137238,
+  "unique_claims": 50232,
+  "unique_plans": 2,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-23 12:21:41"
+  },
+  "item_type_distribution": {
+    "LensBase": 65471,
+    "Frame": 49212,
+    "MaterialAddon": 16561,
+    "Coating": 2432,
+    "ColorCoatAddon": 1582,
+    "ExtrasTreatments": 743,
+    "StyleAddon": 707,
+    "Other": 530
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 114.22587599644413,
+    "avg_patient_payment": 18.348710269750363,
+    "avg_retail": 94.42012984741835,
+    "avg_allowed": 87.1754215304799
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 1.2630132723854646,
+    "actual_patient_rate": 0.27775523916405714
+  },
+  "file_size_mb": 32.58569049835205
+}

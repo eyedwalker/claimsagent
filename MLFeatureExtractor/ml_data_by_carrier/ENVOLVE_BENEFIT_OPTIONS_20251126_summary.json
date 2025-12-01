@@ -1,0 +1,32 @@
+{
+  "carrier_name": "ENVOLVE BENEFIT OPTIONS",
+  "timestamp": "20251126",
+  "total_items": 166021,
+  "unique_claims": 68496,
+  "unique_plans": 28,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-25 16:36:29"
+  },
+  "item_type_distribution": {
+    "LensBase": 67554,
+    "Frame": 64511,
+    "MaterialAddon": 22786,
+    "Coating": 6353,
+    "Other": 2078,
+    "ColorCoatAddon": 1065,
+    "StyleAddon": 1028,
+    "ExtrasTreatments": 646
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 77.70917594762108,
+    "avg_patient_payment": 26.64412809222929,
+    "avg_retail": 84.97868239560054,
+    "avg_allowed": 75.51641575463344
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.9628131211292641,
+    "actual_patient_rate": 0.3519680449229872
+  },
+  "file_size_mb": 44.48664951324463
+}

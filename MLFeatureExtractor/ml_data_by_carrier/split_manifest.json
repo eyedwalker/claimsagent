@@ -1,0 +1,295 @@
+{
+  "split_date": "2025-11-25T10:43:49.885082",
+  "source_file": "ml_data_item_level/item_level_features_20251125_101849.csv",
+  "total_items": 798561,
+  "carriers_created": 11,
+  "min_items_threshold": 5000,
+  "carriers": [
+    {
+      "carrier_name": "VSP",
+      "timestamp": "20251125",
+      "total_items": 334212,
+      "unique_claims": 121714,
+      "unique_plans": 31,
+      "date_range": {
+        "start": "2025-06-17 15:44:36",
+        "end": "2025-07-26 19:25:04"
+      },
+      "item_type_distribution": {
+        "LensBase": 95818,
+        "Frame": 80205,
+        "Coating": 42587,
+        "MaterialAddon": 36616,
+        "Other": 36609,
+        "StyleAddon": 18519,
+        "ColorCoatAddon": 13766,
+        "ExtrasTreatments": 10092
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.7012190503198074,
+        "patient_rate": 0.29878094968019275
+      },
+      "file_size_mb": 147.42559814453125
+    },
+    {
+      "carrier_name": "EYEMED",
+      "timestamp": "20251125",
+      "total_items": 216620,
+      "unique_claims": 58809,
+      "unique_plans": 28,
+      "date_range": {
+        "start": "2025-06-17 15:44:28",
+        "end": "2025-07-26 23:35:04"
+      },
+      "item_type_distribution": {
+        "Coating": 45712,
+        "LensBase": 43122,
+        "Frame": 37499,
+        "MaterialAddon": 34332,
+        "Other": 18886,
+        "StyleAddon": 18117,
+        "ColorCoatAddon": 14008,
+        "ExtrasTreatments": 4944
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.40953452427405057,
+        "patient_rate": 0.5904654757259494
+      },
+      "file_size_mb": 95.70498275756836
+    },
+    {
+      "carrier_name": "DAVIS VISION",
+      "timestamp": "20251125",
+      "total_items": 49026,
+      "unique_claims": 13223,
+      "unique_plans": 34,
+      "date_range": {
+        "start": "2025-06-17 15:44:43",
+        "end": "2025-07-26 18:09:20"
+      },
+      "item_type_distribution": {
+        "LensBase": 10368,
+        "Coating": 10065,
+        "Frame": 9134,
+        "MaterialAddon": 8033,
+        "StyleAddon": 3974,
+        "ColorCoatAddon": 3472,
+        "Other": 3085,
+        "ExtrasTreatments": 895
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.24738756463903008,
+        "patient_rate": 0.7526124353609699
+      },
+      "file_size_mb": 22.011268615722656
+    },
+    {
+      "carrier_name": "SPECTERA - VISION ONLY",
+      "timestamp": "20251125",
+      "total_items": 24554,
+      "unique_claims": 6294,
+      "unique_plans": 1,
+      "date_range": {
+        "start": "2025-06-17 15:46:44",
+        "end": "2025-07-26 23:18:35"
+      },
+      "item_type_distribution": {
+        "LensBase": 5913,
+        "Coating": 4710,
+        "Frame": 4302,
+        "MaterialAddon": 3405,
+        "StyleAddon": 2192,
+        "Other": 1867,
+        "ColorCoatAddon": 1548,
+        "ExtrasTreatments": 617
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.3655937881812028,
+        "patient_rate": 0.6344062118187971
+      },
+      "file_size_mb": 11.327478408813477
+    },
+    {
+      "carrier_name": "ENVOLVE BENEFIT OPTIONS",
+      "timestamp": "20251125",
+      "total_items": 17253,
+      "unique_claims": 6002,
+      "unique_plans": 26,
+      "date_range": {
+        "start": "2025-06-17 15:46:03",
+        "end": "2025-07-26 15:22:17"
+      },
+      "item_type_distribution": {
+        "LensBase": 7182,
+        "Frame": 5710,
+        "MaterialAddon": 2774,
+        "Coating": 809,
+        "ColorCoatAddon": 234,
+        "Other": 210,
+        "StyleAddon": 195,
+        "ExtrasTreatments": 139
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.11739444305957204,
+        "patient_rate": 0.8826055569404281
+      },
+      "file_size_mb": 7.715997695922852
+    },
+    {
+      "carrier_name": "VSP MEDICAID",
+      "timestamp": "20251125",
+      "total_items": 16409,
+      "unique_claims": 5796,
+      "unique_plans": 2,
+      "date_range": {
+        "start": "2025-06-17 15:45:25",
+        "end": "2025-07-26 14:26:17"
+      },
+      "item_type_distribution": {
+        "LensBase": 7844,
+        "Frame": 5706,
+        "MaterialAddon": 1950,
+        "Coating": 388,
+        "ColorCoatAddon": 242,
+        "StyleAddon": 130,
+        "ExtrasTreatments": 94,
+        "Other": 55
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.16137183804252334,
+        "patient_rate": 0.8386281619574767
+      },
+      "file_size_mb": 6.955878257751465
+    },
+    {
+      "carrier_name": "SUPERIOR VISION SERVICES",
+      "timestamp": "20251125",
+      "total_items": 11958,
+      "unique_claims": 3950,
+      "unique_plans": 10,
+      "date_range": {
+        "start": "2025-06-17 15:44:35",
+        "end": "2025-07-26 14:57:31"
+      },
+      "item_type_distribution": {
+        "LensBase": 3166,
+        "Frame": 2911,
+        "MaterialAddon": 2006,
+        "Coating": 1613,
+        "Other": 876,
+        "StyleAddon": 695,
+        "ColorCoatAddon": 554,
+        "ExtrasTreatments": 137
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.24324241338273128,
+        "patient_rate": 0.7567575866172688
+      },
+      "file_size_mb": 5.563253402709961
+    },
+    {
+      "carrier_name": "MARCH VISION CARE",
+      "timestamp": "20251125",
+      "total_items": 9084,
+      "unique_claims": 3300,
+      "unique_plans": 4,
+      "date_range": {
+        "start": "2025-06-17 15:46:39",
+        "end": "2025-07-26 15:57:35"
+      },
+      "item_type_distribution": {
+        "LensBase": 3538,
+        "Frame": 3000,
+        "MaterialAddon": 1598,
+        "Coating": 417,
+        "StyleAddon": 200,
+        "ColorCoatAddon": 188,
+        "Other": 96,
+        "ExtrasTreatments": 47
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.10196340474100211,
+        "patient_rate": 0.8980365952589978
+      },
+      "file_size_mb": 4.019529342651367
+    },
+    {
+      "carrier_name": "NVA",
+      "timestamp": "20251125",
+      "total_items": 8566,
+      "unique_claims": 2185,
+      "unique_plans": 3,
+      "date_range": {
+        "start": "2025-06-17 15:51:31",
+        "end": "2025-07-26 14:06:07"
+      },
+      "item_type_distribution": {
+        "LensBase": 2059,
+        "Coating": 1568,
+        "Frame": 1477,
+        "MaterialAddon": 1236,
+        "StyleAddon": 836,
+        "Other": 639,
+        "ColorCoatAddon": 563,
+        "ExtrasTreatments": 188
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.3111697912991011,
+        "patient_rate": 0.6888302087008987
+      },
+      "file_size_mb": 3.717270851135254
+    },
+    {
+      "carrier_name": "SPECTERA (OPTUMHEALTH VISION)",
+      "timestamp": "20251125",
+      "total_items": 6243,
+      "unique_claims": 1623,
+      "unique_plans": 3,
+      "date_range": {
+        "start": "2025-06-17 15:55:34",
+        "end": "2025-07-26 14:44:11"
+      },
+      "item_type_distribution": {
+        "LensBase": 1450,
+        "Frame": 1127,
+        "Coating": 1127,
+        "MaterialAddon": 919,
+        "StyleAddon": 596,
+        "Other": 423,
+        "ColorCoatAddon": 408,
+        "ExtrasTreatments": 193
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.38074598067750925,
+        "patient_rate": 0.6192540193224907
+      },
+      "file_size_mb": 2.8849544525146484
+    },
+    {
+      "carrier_name": "ICARE HEALTH SOLUTIONS",
+      "timestamp": "20251125",
+      "total_items": 5084,
+      "unique_claims": 1577,
+      "unique_plans": 3,
+      "date_range": {
+        "start": "2025-06-17 15:54:43",
+        "end": "2025-07-26 13:04:16"
+      },
+      "item_type_distribution": {
+        "LensBase": 1897,
+        "Frame": 1373,
+        "MaterialAddon": 698,
+        "Coating": 410,
+        "ColorCoatAddon": 288,
+        "StyleAddon": 214,
+        "ExtrasTreatments": 112,
+        "Other": 92
+      },
+      "avg_coverage": {
+        "insurance_rate": 0.19191324141566876,
+        "patient_rate": 0.8080867585843312
+      },
+      "file_size_mb": 2.278980255126953
+    }
+  ]
+}

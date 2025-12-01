@@ -1,0 +1,492 @@
+{
+  "extraction_date": "2025-11-26T15:21:55.661037",
+  "date_range": {
+    "start": "2024-01-01",
+    "end": "present"
+  },
+  "carriers_extracted": 15,
+  "total_items": 1851492,
+  "total_claims": 729742,
+  "carriers": [
+    {
+      "carrier_name": "VSP",
+      "timestamp": "20251126",
+      "total_items": 245534,
+      "unique_claims": 137549,
+      "unique_plans": 32,
+      "date_range": {
+        "start": "2025-04-29 09:04:41",
+        "end": "2025-07-26 14:52:04"
+      },
+      "item_type_distribution": {
+        "Frame": 85033,
+        "Other": 47936,
+        "LensBase": 44184,
+        "Coating": 29464,
+        "StyleAddon": 15472,
+        "MaterialAddon": 12468,
+        "ColorCoatAddon": 7050,
+        "ExtrasTreatments": 3927
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 89.03729279855334,
+        "avg_patient_payment": 69.3841658181759,
+        "avg_retail": 209.1976096182199,
+        "avg_allowed": 149.33578441274938
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 1.9376513658200076,
+        "actual_patient_rate": 1.877792250992798
+      },
+      "file_size_mb": 61.09895420074463
+    },
+    {
+      "carrier_name": "EYEMED",
+      "timestamp": "20251126",
+      "total_items": 403632,
+      "unique_claims": 147302,
+      "unique_plans": 34,
+      "date_range": {
+        "start": "2025-02-19 09:24:36",
+        "end": "2025-07-26 13:20:57"
+      },
+      "item_type_distribution": {
+        "Frame": 81356,
+        "LensBase": 74647,
+        "Coating": 74080,
+        "MaterialAddon": 59099,
+        "Other": 51662,
+        "StyleAddon": 28771,
+        "ColorCoatAddon": 25286,
+        "ExtrasTreatments": 8731
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 100.95164937368698,
+        "avg_patient_payment": 39.62461487196257,
+        "avg_retail": 159.18548573948553,
+        "avg_allowed": 101.07228371387797
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.6888333021272264,
+        "actual_patient_rate": 0.3198538086765213
+      },
+      "file_size_mb": 97.13271045684814
+    },
+    {
+      "carrier_name": "DAVIS VISION",
+      "timestamp": "20251126",
+      "total_items": 315822,
+      "unique_claims": 112341,
+      "unique_plans": 47,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-26 09:25:01"
+      },
+      "item_type_distribution": {
+        "LensBase": 74987,
+        "Frame": 74055,
+        "Coating": 53080,
+        "MaterialAddon": 46908,
+        "Other": 27477,
+        "StyleAddon": 17110,
+        "ColorCoatAddon": 15705,
+        "ExtrasTreatments": 6500
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 105.00643102760415,
+        "avg_patient_payment": 25.64702256334264,
+        "avg_retail": 139.91975020739534,
+        "avg_allowed": 101.87515803205605
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.9371548788785476,
+        "actual_patient_rate": 1.76687137117645
+      },
+      "file_size_mb": 78.97119617462158
+    },
+    {
+      "carrier_name": "SPECTERA - VISION ONLY",
+      "timestamp": "20251126",
+      "total_items": 167270,
+      "unique_claims": 62663,
+      "unique_plans": 1,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-26 09:23:31"
+      },
+      "item_type_distribution": {
+        "LensBase": 49243,
+        "Frame": 41669,
+        "Coating": 22672,
+        "MaterialAddon": 15881,
+        "Other": 15699,
+        "StyleAddon": 12719,
+        "ColorCoatAddon": 5624,
+        "ExtrasTreatments": 3763
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 121.55916063848868,
+        "avg_patient_payment": 30.217301727745564,
+        "avg_retail": 157.32600890775393,
+        "avg_allowed": 123.17382626890657
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.811748657724822,
+        "actual_patient_rate": 0.20063898595290086
+      },
+      "file_size_mb": 43.29178237915039
+    },
+    {
+      "carrier_name": "ENVOLVE BENEFIT OPTIONS",
+      "timestamp": "20251126",
+      "total_items": 166021,
+      "unique_claims": 68496,
+      "unique_plans": 28,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-25 16:36:29"
+      },
+      "item_type_distribution": {
+        "LensBase": 67554,
+        "Frame": 64511,
+        "MaterialAddon": 22786,
+        "Coating": 6353,
+        "Other": 2078,
+        "ColorCoatAddon": 1065,
+        "StyleAddon": 1028,
+        "ExtrasTreatments": 646
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 77.70917594762108,
+        "avg_patient_payment": 26.64412809222929,
+        "avg_retail": 84.97868239560054,
+        "avg_allowed": 75.51641575463344
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.9628131211292641,
+        "actual_patient_rate": 0.3519680449229872
+      },
+      "file_size_mb": 44.48664951324463
+    },
+    {
+      "carrier_name": "VSP MEDICAID",
+      "timestamp": "20251126",
+      "total_items": 137238,
+      "unique_claims": 50232,
+      "unique_plans": 2,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-23 12:21:41"
+      },
+      "item_type_distribution": {
+        "LensBase": 65471,
+        "Frame": 49212,
+        "MaterialAddon": 16561,
+        "Coating": 2432,
+        "ColorCoatAddon": 1582,
+        "ExtrasTreatments": 743,
+        "StyleAddon": 707,
+        "Other": 530
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 114.22587599644413,
+        "avg_patient_payment": 18.348710269750363,
+        "avg_retail": 94.42012984741835,
+        "avg_allowed": 87.1754215304799
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 1.2630132723854646,
+        "actual_patient_rate": 0.27775523916405714
+      },
+      "file_size_mb": 32.58569049835205
+    },
+    {
+      "carrier_name": "SUPERIOR VISION SERVICES",
+      "timestamp": "20251126",
+      "total_items": 95356,
+      "unique_claims": 37917,
+      "unique_plans": 12,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-26 11:26:22"
+      },
+      "item_type_distribution": {
+        "LensBase": 27642,
+        "Frame": 26112,
+        "MaterialAddon": 13553,
+        "Coating": 11187,
+        "Other": 8758,
+        "StyleAddon": 3803,
+        "ColorCoatAddon": 3165,
+        "ExtrasTreatments": 1136
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 119.52171871722807,
+        "avg_patient_payment": 37.65809262133479,
+        "avg_retail": 140.33685347539745,
+        "avg_allowed": 101.75791759301984
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 1.0182139834906812,
+        "actual_patient_rate": 0.492968168175554
+      },
+      "file_size_mb": 25.354841232299805
+    },
+    {
+      "carrier_name": "MARCH VISION CARE",
+      "timestamp": "20251126",
+      "total_items": 97915,
+      "unique_claims": 37358,
+      "unique_plans": 6,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-25 16:24:54"
+      },
+      "item_type_distribution": {
+        "LensBase": 35851,
+        "Frame": 34601,
+        "MaterialAddon": 16532,
+        "Coating": 5140,
+        "ColorCoatAddon": 2252,
+        "StyleAddon": 2183,
+        "Other": 771,
+        "ExtrasTreatments": 585
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 91.28645682479701,
+        "avg_patient_payment": 33.8878007455446,
+        "avg_retail": 98.63406955012,
+        "avg_allowed": 91.64435306132869
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 2.2782391087601734,
+        "actual_patient_rate": 1.3530634406798008
+      },
+      "file_size_mb": 24.684391975402832
+    },
+    {
+      "carrier_name": "NVA",
+      "timestamp": "20251126",
+      "total_items": 68134,
+      "unique_claims": 19898,
+      "unique_plans": 4,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-25 09:20:32"
+      },
+      "item_type_distribution": {
+        "LensBase": 16863,
+        "Frame": 13606,
+        "Coating": 12249,
+        "MaterialAddon": 9317,
+        "StyleAddon": 5524,
+        "Other": 5251,
+        "ColorCoatAddon": 4146,
+        "ExtrasTreatments": 1178
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 100.61170370152934,
+        "avg_patient_payment": 26.462875950333167,
+        "avg_retail": 146.57724454750934,
+        "avg_allowed": 103.42522030117122
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.7413420451266804,
+        "actual_patient_rate": 0.1598378261543905
+      },
+      "file_size_mb": 15.87020206451416
+    },
+    {
+      "carrier_name": "SPECTERA (OPTUMHEALTH VISION)",
+      "timestamp": "20251126",
+      "total_items": 49741,
+      "unique_claims": 19132,
+      "unique_plans": 11,
+      "date_range": {
+        "start": "2024-01-01 00:27:27",
+        "end": "2025-07-23 09:42:36"
+      },
+      "item_type_distribution": {
+        "LensBase": 14588,
+        "Frame": 12455,
+        "Coating": 6155,
+        "MaterialAddon": 4893,
+        "Other": 4701,
+        "StyleAddon": 3901,
+        "ColorCoatAddon": 1856,
+        "ExtrasTreatments": 1192
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 127.40507709937475,
+        "avg_patient_payment": 33.36789670493154,
+        "avg_retail": 158.30386642809754,
+        "avg_allowed": 124.39075772501559
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.8638912388263313,
+        "actual_patient_rate": 0.6251155398038913
+      },
+      "file_size_mb": 13.013127326965332
+    },
+    {
+      "carrier_name": "ICARE HEALTH SOLUTIONS",
+      "timestamp": "20251126",
+      "total_items": 42062,
+      "unique_claims": 15030,
+      "unique_plans": 4,
+      "date_range": {
+        "start": "2024-01-02 08:10:20",
+        "end": "2025-07-25 11:06:32"
+      },
+      "item_type_distribution": {
+        "LensBase": 16362,
+        "Frame": 12805,
+        "MaterialAddon": 4391,
+        "Coating": 2756,
+        "ColorCoatAddon": 2340,
+        "StyleAddon": 2213,
+        "Other": 780,
+        "ExtrasTreatments": 415
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 127.80344253720699,
+        "avg_patient_payment": 42.51606129047597,
+        "avg_retail": 121.93171532499645,
+        "avg_allowed": 108.58105653559033
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 1.086589730384263,
+        "actual_patient_rate": 0.31636921486779296
+      },
+      "file_size_mb": 10.866477012634277
+    },
+    {
+      "carrier_name": "AVESIS",
+      "timestamp": "20251126",
+      "total_items": 38933,
+      "unique_claims": 13851,
+      "unique_plans": 2,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-22 15:04:03"
+      },
+      "item_type_distribution": {
+        "LensBase": 10676,
+        "Frame": 9258,
+        "Coating": 5716,
+        "MaterialAddon": 5132,
+        "Other": 4463,
+        "StyleAddon": 1851,
+        "ColorCoatAddon": 1339,
+        "ExtrasTreatments": 498
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 81.34366116148256,
+        "avg_patient_payment": 33.58302134436082,
+        "avg_retail": 129.63828089281586,
+        "avg_allowed": 85.29113040351373
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.7192215059382819,
+        "actual_patient_rate": 0.30572067350301296
+      },
+      "file_size_mb": 9.299309730529785
+    },
+    {
+      "carrier_name": "AETNA",
+      "timestamp": "20251126",
+      "total_items": 20213,
+      "unique_claims": 6698,
+      "unique_plans": 26,
+      "date_range": {
+        "start": "2024-01-02 00:00:00",
+        "end": "2025-07-21 12:13:50"
+      },
+      "item_type_distribution": {
+        "LensBase": 6170,
+        "Frame": 4553,
+        "Coating": 3380,
+        "MaterialAddon": 2799,
+        "StyleAddon": 1147,
+        "Other": 979,
+        "ColorCoatAddon": 831,
+        "ExtrasTreatments": 354
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 142.3724845396527,
+        "avg_patient_payment": 78.20828674615348,
+        "avg_retail": 145.55117498639487,
+        "avg_allowed": 112.49385642903084
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 24.962166952947136,
+        "actual_patient_rate": 11.587257688970807
+      },
+      "file_size_mb": 4.760490417480469
+    },
+    {
+      "carrier_name": "CIGNA",
+      "timestamp": "20251126",
+      "total_items": 2280,
+      "unique_claims": 792,
+      "unique_plans": 25,
+      "date_range": {
+        "start": "2024-01-02 10:51:17",
+        "end": "2025-07-17 15:49:16"
+      },
+      "item_type_distribution": {
+        "LensBase": 596,
+        "Frame": 454,
+        "Coating": 356,
+        "Other": 318,
+        "MaterialAddon": 307,
+        "ColorCoatAddon": 107,
+        "StyleAddon": 103,
+        "ExtrasTreatments": 39
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 135.99851315789473,
+        "avg_patient_payment": 69.82718859649123,
+        "avg_retail": 157.01470614035088,
+        "avg_allowed": 119.16625438596493
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.9503404880872076,
+        "actual_patient_rate": 0.4545121078697942
+      },
+      "file_size_mb": 0.5411720275878906
+    },
+    {
+      "carrier_name": "HUMANA",
+      "timestamp": "20251126",
+      "total_items": 1341,
+      "unique_claims": 483,
+      "unique_plans": 11,
+      "date_range": {
+        "start": "2024-01-02 11:41:33",
+        "end": "2025-07-11 00:00:00"
+      },
+      "item_type_distribution": {
+        "LensBase": 518,
+        "Frame": 364,
+        "MaterialAddon": 150,
+        "Coating": 104,
+        "StyleAddon": 97,
+        "ColorCoatAddon": 42,
+        "Other": 37,
+        "ExtrasTreatments": 29
+      },
+      "avg_payments": {
+        "avg_insurance_payment": 114.5624832214765,
+        "avg_patient_payment": 32.76251304996272,
+        "avg_retail": 132.39373601789708,
+        "avg_allowed": 105.07284116331095
+      },
+      "avg_coverage": {
+        "actual_insurance_rate": 0.980879759487213,
+        "actual_patient_rate": 0.6230729104589876
+      },
+      "file_size_mb": 0.3164691925048828
+    }
+  ]
+}

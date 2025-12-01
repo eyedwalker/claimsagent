@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "generated_date": "2025-11-25T09:44:57.128625",
+    "num_items": 39412,
+    "num_claims": 12569,
+    "num_carriers": 253,
+    "num_plans": 408,
+    "date_range": {
+      "start": "2025-07-24T14:11:12",
+      "end": "2025-07-26T23:35:04"
+    }
+  },
+  "item_types": {
+    "distribution": {
+      "LensBase": 10551,
+      "Frame": 8769,
+      "Coating": 6057,
+      "MaterialAddon": 5582,
+      "Other": 3242,
+      "StyleAddon": 2378,
+      "ColorCoatAddon": 1945,
+      "ExtrasTreatments": 888
+    },
+    "avg_retail_by_type": {
+      "Coating": 101.96610203070829,
+      "ColorCoatAddon": 128.61094087403598,
+      "ExtrasTreatments": 35.34322072072072,
+      "Frame": 226.45089405861557,
+      "LensBase": 121.287652355227,
+      "MaterialAddon": 73.37842708706557,
+      "Other": 288.4410024676126,
+      "StyleAddon": 215.38901597981499
+    },
+    "avg_insurance_by_type": {
+      "Coating": 64.4875103186396,
+      "ColorCoatAddon": 77.80904370179948,
+      "ExtrasTreatments": 19.856925675675676,
+      "Frame": 110.53310639753677,
+      "LensBase": 63.77632167567055,
+      "MaterialAddon": 38.74726621282694,
+      "Other": 150.66608883405306,
+      "StyleAddon": 116.75385197645079
+    },
+    "avg_patient_by_type": {
+      "Coating": 37.47859171206868,
+      "ColorCoatAddon": 50.80189717223651,
+      "ExtrasTreatments": 15.486295045045045,
+      "Frame": 115.91778766107879,
+      "LensBase": 57.511330679556444,
+      "MaterialAddon": 34.631160874238624,
+      "Other": 137.77491363355955,
+      "StyleAddon": 98.63516400336418
+    }
+  },
+  "coverage_patterns": {
+    "avg_benefit_coverage_rate": 0.4893522380992168,
+    "avg_patient_resp_rate": 0.5106477619007832,
+    "frames_avg_coverage": 0.3974571958596394,
+    "lenses_avg_coverage": 0.4756156172347873,
+    "coatings_avg_coverage": 0.5972782743140429
+  },
+  "top_carriers": {
+    "VSP": 16833,
+    "EYEMED": 10756,
+    "DAVIS VISION": 2650,
+    "SPECTERA - VISION ONLY": 1223,
+    "ENVOLVE BENEFIT OPTIONS": 826,
+    "VSP MEDICAID": 698,
+    "SUPERIOR VISION SERVICES": 674,
+    "NVA": 479,
+    "SPECTERA (OPTUMHEALTH VISION)": 313,
+    "MARCH VISION CARE": 311
+  },
+  "feature_groups": {
+    "identifiers": [
+      "ClaimId",
+      "LineItemId",
+      "InvoiceDetailId"
+    ],
+    "item_info": [
+      "ItemTypeId",
+      "ItemTypeName",
+      "ItemID",
+      "ItemDescription"
+    ],
+    "pricing": [
+      "RetailPrice",
+      "AllowedAmount",
+      "CopayAmount",
+      "Quantity"
+    ],
+    "targets": [
+      "InsuranceBenefit",
+      "PatientResponsibility",
+      "BilledAmount"
+    ],
+    "carrier_plan": [
+      "CarrierName",
+      "PlanName",
+      "CarrierId",
+      "PlanId"
+    ],
+    "procedure": [
+      "ProcedureCode",
+      "Modifier1",
+      "Modifier2",
+      "Modifier3",
+      "Modifier4"
+    ],
+    "demographics": [
+      "PatientAge",
+      "PatientSex",
+      "AgeGroup"
+    ],
+    "timing": [
+      "ServiceDate",
+      "ServiceYear",
+      "ServiceMonth",
+      "ServiceDayOfWeek"
+    ],
+    "engineered": [
+      "BenefitCoverageRate",
+      "PatientRespRate",
+      "CopayPct",
+      "AllowanceRatio"
+    ]
+  }
+}

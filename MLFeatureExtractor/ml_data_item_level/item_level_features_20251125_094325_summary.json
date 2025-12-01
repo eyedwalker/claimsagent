@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "generated_date": "2025-11-25T09:43:25.712415",
+    "num_items": 71,
+    "num_claims": 24,
+    "num_carriers": 5,
+    "num_plans": 9,
+    "date_range": {
+      "start": "2025-07-26T17:55:08",
+      "end": "2025-07-26T23:35:04"
+    }
+  },
+  "item_types": {
+    "distribution": {
+      "LensBase": 19,
+      "Frame": 17,
+      "MaterialAddon": 12,
+      "Coating": 8,
+      "Other": 7,
+      "ColorCoatAddon": 4,
+      "ExtrasTreatments": 2,
+      "StyleAddon": 2
+    },
+    "avg_retail_by_type": {
+      "Coating": 114.375,
+      "ColorCoatAddon": 135.0,
+      "ExtrasTreatments": 108.0,
+      "Frame": 269.5,
+      "LensBase": 97.47368421052632,
+      "MaterialAddon": 59.583333333333336,
+      "Other": 340.4171428571429,
+      "StyleAddon": 235.0
+    },
+    "avg_insurance_by_type": {
+      "Coating": 83.25,
+      "ColorCoatAddon": 92.5,
+      "ExtrasTreatments": 33.8,
+      "Frame": 101.63529411764705,
+      "LensBase": 59.10526315789474,
+      "MaterialAddon": 40.5,
+      "Other": 185.27428571428572,
+      "StyleAddon": 62.5
+    },
+    "avg_patient_by_type": {
+      "Coating": 31.125,
+      "ColorCoatAddon": 42.5,
+      "ExtrasTreatments": 74.2,
+      "Frame": 167.86470588235292,
+      "LensBase": 38.36842105263158,
+      "MaterialAddon": 19.083333333333332,
+      "Other": 155.14285714285714,
+      "StyleAddon": 172.5
+    }
+  },
+  "coverage_patterns": {
+    "avg_benefit_coverage_rate": 0.5155783114293524,
+    "avg_patient_resp_rate": 0.4844216885706476,
+    "frames_avg_coverage": 0.35351436600939445,
+    "lenses_avg_coverage": 0.5253367302853948,
+    "coatings_avg_coverage": 0.6420913461538462
+  },
+  "top_carriers": {
+    "VSP": 42,
+    "EYEMED": 10,
+    "COMMERCIAL": 7,
+    "DAVIS VISION": 7,
+    "SPECTERA - VISION ONLY": 5
+  },
+  "feature_groups": {
+    "identifiers": [
+      "ClaimId",
+      "LineItemId",
+      "InvoiceDetailId"
+    ],
+    "item_info": [
+      "ItemTypeId",
+      "ItemTypeName",
+      "ItemID",
+      "ItemDescription"
+    ],
+    "pricing": [
+      "RetailPrice",
+      "AllowedAmount",
+      "CopayAmount",
+      "Quantity"
+    ],
+    "targets": [
+      "InsuranceBenefit",
+      "PatientResponsibility",
+      "BilledAmount"
+    ],
+    "carrier_plan": [
+      "CarrierName",
+      "PlanName",
+      "CarrierId",
+      "PlanId"
+    ],
+    "procedure": [
+      "ProcedureCode",
+      "Modifier1",
+      "Modifier2",
+      "Modifier3",
+      "Modifier4"
+    ],
+    "demographics": [
+      "PatientAge",
+      "PatientSex",
+      "AgeGroup"
+    ],
+    "timing": [
+      "ServiceDate",
+      "ServiceYear",
+      "ServiceMonth",
+      "ServiceDayOfWeek"
+    ],
+    "engineered": [
+      "BenefitCoverageRate",
+      "PatientRespRate",
+      "CopayPct",
+      "AllowanceRatio"
+    ]
+  }
+}

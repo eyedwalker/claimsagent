@@ -124,10 +124,6 @@ def extract_ml_features(conn, limit=None, start_date='2024-01-01'):
         bcd.OfficeNum,
         CAST('' AS VARCHAR(50)) AS CompanyId,  -- CompanyId not in BillingClaimData
         
-        -- Patient Demographics
-        bcd.PatientSex,
-        DATEDIFF(YEAR, bcd.PatientDob, bc.ServiceDate) AS PatientAge,
-        
         -- Claim Characteristics
         bc.ServiceDate,
         DATEPART(WEEKDAY, bc.ServiceDate) AS ServiceDayOfWeek,
@@ -154,13 +150,13 @@ def extract_ml_features(conn, limit=None, start_date='2024-01-01'):
     WHERE bc.ServiceDate >= '{start_date}'
         AND bc.ServiceDate < GETDATE()
         AND bcd.CarrierName IS NOT NULL
+        AND li.CurrentState = 'Fully Paid'
         AND bld.ProcedureCode IS NOT NULL
     
     GROUP BY 
         bc.ClaimId, li.LineItemId, bc.ServiceDate,
         bcd.CarrierName, bcd.PlanName, bcd.CarrierId, bcd.PlanId,
         bcd.OfficeNum,
-        bcd.PatientSex, bcd.PatientDob,
         bld.ProcedureCode,
         invd.ItemType, li.ItemDescription, li.CurrentState,
         iid.Retail, iid.Allowance, iid.Copay, iid.Receivable, iid.Quantity,

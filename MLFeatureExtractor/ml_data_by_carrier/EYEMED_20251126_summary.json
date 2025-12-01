@@ -1,0 +1,32 @@
+{
+  "carrier_name": "EYEMED",
+  "timestamp": "20251126",
+  "total_items": 403632,
+  "unique_claims": 147302,
+  "unique_plans": 34,
+  "date_range": {
+    "start": "2025-02-19 09:24:36",
+    "end": "2025-07-26 13:20:57"
+  },
+  "item_type_distribution": {
+    "Frame": 81356,
+    "LensBase": 74647,
+    "Coating": 74080,
+    "MaterialAddon": 59099,
+    "Other": 51662,
+    "StyleAddon": 28771,
+    "ColorCoatAddon": 25286,
+    "ExtrasTreatments": 8731
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 100.95164937368698,
+    "avg_patient_payment": 39.62461487196257,
+    "avg_retail": 159.18548573948553,
+    "avg_allowed": 101.07228371387797
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.6888333021272264,
+    "actual_patient_rate": 0.3198538086765213
+  },
+  "file_size_mb": 97.13271045684814
+}

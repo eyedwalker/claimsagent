@@ -1,0 +1,32 @@
+{
+  "carrier_name": "SPECTERA - VISION ONLY",
+  "timestamp": "20251126",
+  "total_items": 167270,
+  "unique_claims": 62663,
+  "unique_plans": 1,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-26 09:23:31"
+  },
+  "item_type_distribution": {
+    "LensBase": 49243,
+    "Frame": 41669,
+    "Coating": 22672,
+    "MaterialAddon": 15881,
+    "Other": 15699,
+    "StyleAddon": 12719,
+    "ColorCoatAddon": 5624,
+    "ExtrasTreatments": 3763
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 121.55916063848868,
+    "avg_patient_payment": 30.217301727745564,
+    "avg_retail": 157.32600890775393,
+    "avg_allowed": 123.17382626890657
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.811748657724822,
+    "actual_patient_rate": 0.20063898595290086
+  },
+  "file_size_mb": 43.29178237915039
+}

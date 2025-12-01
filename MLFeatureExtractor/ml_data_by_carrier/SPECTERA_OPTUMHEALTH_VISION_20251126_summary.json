@@ -1,0 +1,32 @@
+{
+  "carrier_name": "SPECTERA (OPTUMHEALTH VISION)",
+  "timestamp": "20251126",
+  "total_items": 49741,
+  "unique_claims": 19132,
+  "unique_plans": 11,
+  "date_range": {
+    "start": "2024-01-01 00:27:27",
+    "end": "2025-07-23 09:42:36"
+  },
+  "item_type_distribution": {
+    "LensBase": 14588,
+    "Frame": 12455,
+    "Coating": 6155,
+    "MaterialAddon": 4893,
+    "Other": 4701,
+    "StyleAddon": 3901,
+    "ColorCoatAddon": 1856,
+    "ExtrasTreatments": 1192
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 127.40507709937475,
+    "avg_patient_payment": 33.36789670493154,
+    "avg_retail": 158.30386642809754,
+    "avg_allowed": 124.39075772501559
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 0.8638912388263313,
+    "actual_patient_rate": 0.6251155398038913
+  },
+  "file_size_mb": 13.013127326965332
+}

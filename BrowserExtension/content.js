@@ -1,8 +1,18 @@
 // Claims Assistant - Content Script
 // Extracts order data from Eyefinity and shows ML pricing
 
+console.log('🚀 Claims Assistant Content Script - LOADING...');
+
+// Wrap everything in try-catch to find errors
+window.addEventListener('error', (e) => {
+    console.error('❌ CONTENT SCRIPT ERROR:', e.message, e.filename, e.lineno, e.colno);
+    console.error('❌ Error object:', e.error);
+});
+
+try {
+
 // Default API URL (can be overridden in extension settings)
-let API_BASE_URL = 'http://localhost:5033/api';
+let API_BASE_URL = 'http://localhost:5001/api';
 
 // Load API URL from storage on startup
 chrome.storage.sync.get(['apiBaseUrl'], function(result) {
@@ -191,6 +201,98 @@ class OrderDataExtractor {
         console.log('⚠️ Could not extract insurance info from page');
         return insuranceInfo;
     }
+    
+    /**
+     * Extract items with pricing from the page
+     */
+    extractItems() {
+        const items = [];
+        
+        // Look for pricing tables on the page
+        const tables = document.querySelectorAll('table');
+        
+        for (const table of tables) {
+            const rows = table.querySelectorAll('tr');
+            
+            for (const row of rows) {
+                const cells = row.querySelectorAll('td');
+                if (cells.length < 2) continue;
+                
+                // Look for rows with item name and price
+                const text = row.innerText;
+                
+                // Match patterns like "Frame" or "Single Vision" followed by price
+                const priceMatch = text.match(/\$(\d+\.?\d*)/);
+                if (!priceMatch) continue;
+                
+                const retailPrice = parseFloat(priceMatch[1]);
+                if (retailPrice === 0) continue;
+                
+                // Determine item type
+                let itemType = 'Other';
+                const lowerText = text.toLowerCase();
+                
+                if (lowerText.includes('frame')) itemType = 'Frame';
+                else if (lowerText.includes('lens base') || lowerText.includes('single vision') || lowerText.includes('progressive')) itemType = 'LensBase';
+                else if (lowerText.includes('coating') || lowerText.includes('anti')) itemType = 'Coating';
+                else if (lowerText.includes('addon') || lowerText.includes('treatment')) itemType = 'ExtrasTreatments';
+                else if (lowerText.includes('tint') || lowerText.includes('color')) itemType = 'ColorCoatAddon';
+                
+                items.push({
+                    item_type: itemType,
+                    retail_price: retailPrice,
+                    description: cells[0]?.innerText?.trim() || itemType
+                });
+            }
+        }
+        
+        // Remove duplicates based on item_type and retail_price
+        const uniqueItems = items.filter((item, index, self) =>
+            index === self.findIndex((t) => (
+                t.item_type === item.item_type && t.retail_price === item.retail_price
+            ))
+        );
+        
+        console.log(`📦 Extracted ${uniqueItems.length} unique items from page`);
+        return uniqueItems;
+    }
+    
+    /**
+     * Extract complete order data from visible page (for manual trigger)
+     */
+    extractFromPage() {
+        const insurance = this.extractInsuranceInfo();
+        const items = this.extractItems();
+        
+        // Extract patient age if visible
+        let patientAge = 40; // default
+        const pageText = document.body.innerText;
+        const ageMatch = pageText.match(/Age:\s*(\d+)/i) || pageText.match(/DOB.*(\d{4})/);
+        if (ageMatch) {
+            if (ageMatch[0].includes('DOB')) {
+                patientAge = new Date().getFullYear() - parseInt(ageMatch[1]);
+            } else {
+                patientAge = parseInt(ageMatch[1]);
+            }
+        }
+        
+        // Extract patient sex if visible
+        let patientSex = 'U';
+        if (pageText.match(/\b(Male|M)\b/i)) patientSex = 'M';
+        if (pageText.match(/\b(Female|F)\b/i)) patientSex = 'F';
+        
+        const orderData = {
+            carrierName: insurance.carrierName || 'VSP',
+            planName: insurance.planName || 'Standard',
+            patientAge: patientAge,
+            patientSex: patientSex,
+            orderUrl: window.location.href,
+            items: items
+        };
+        
+        console.log('📦 Complete order data extracted:', orderData);
+        return orderData;
+    }
 }
 
 class PricingOverlay {
@@ -253,20 +355,26 @@ class PricingOverlay {
             return;
         }
         
+        // Handle both old and new API formats
+        const insurancePayment = pricing.estimatedInsurancePayment || pricing.totals?.total_insurance_benefit || 0;
+        const patientPayment = pricing.estimatedPatientPayment || pricing.totals?.total_patient_responsibility || 0;
+        const totalPayment = pricing.estimatedTotalPayment || (insurancePayment + patientPayment);
+        const retailPrice = pricing.retailComparison?.totalRetail || pricing.totals?.total_retail || 0;
+        
         // Build retail comparison if available
         let retailSection = '';
-        if (pricing.retailComparison && pricing.retailComparison.totalRetail > 0) {
-            const savings = pricing.retailComparison.totalRetail - pricing.estimatedTotalPayment;
+        if (retailPrice > 0) {
+            const savings = retailPrice - totalPayment;
             retailSection = `
                 <div class="retail-comparison">
                     <h4>💰 Price Comparison</h4>
                     <div class="comparison-row">
                         <span>Retail Price:</span>
-                        <span class="retail-price">$${pricing.retailComparison.totalRetail.toFixed(2)}</span>
+                        <span class="retail-price">$${retailPrice.toFixed(2)}</span>
                     </div>
                     <div class="comparison-row">
                         <span>ML Predicted Total:</span>
-                        <span class="ml-price">$${pricing.estimatedTotalPayment.toFixed(2)}</span>
+                        <span class="ml-price">$${totalPayment.toFixed(2)}</span>
                     </div>
                     <div class="comparison-row savings">
                         <span>Estimated Savings:</span>
@@ -276,65 +384,81 @@ class PricingOverlay {
             `;
         }
         
+        // Show carrier and model accuracy if available
+        const carrierInfo = pricing.carrier ? `
+            <div class="carrier-info">
+                <strong>Carrier:</strong> ${pricing.carrier}
+                ${pricing.model_accuracy ? `<br><strong>Model Accuracy:</strong> ${(pricing.model_accuracy.insurance_r2 * 100).toFixed(1)}%` : ''}
+            </div>
+        ` : '';
+        
         contentDiv.innerHTML = `
+            ${carrierInfo}
             ${retailSection}
             
             <div class="pricing-card">
                 <h4>🤖 ML Insurance Prediction</h4>
                 <div class="pricing-row">
                     <span class="label">Insurance Payment:</span>
-                    <span class="value insurance">$${pricing.estimatedInsurancePayment.toFixed(2)}</span>
+                    <span class="value insurance">$${insurancePayment.toFixed(2)}</span>
                 </div>
                 <div class="pricing-row">
                     <span class="label">Patient Payment:</span>
-                    <span class="value patient">$${pricing.estimatedPatientPayment.toFixed(2)}</span>
+                    <span class="value patient">$${patientPayment.toFixed(2)}</span>
                 </div>
                 <div class="pricing-row total">
                     <span class="label">Total Expected:</span>
-                    <span class="value">$${pricing.estimatedTotalPayment.toFixed(2)}</span>
+                    <span class="value">$${totalPayment.toFixed(2)}</span>
                 </div>
             </div>
             
             <div class="pricing-details">
                 <div class="detail-row">
                     <span class="label">Carrier:</span>
-                    <span class="value">${pricing.carrierName || 'N/A'}</span>
+                    <span class="value">${pricing.carrierName || pricing.carrier || 'N/A'}</span>
                 </div>
                 <div class="detail-row">
                     <span class="label">Plan:</span>
-                    <span class="value">${pricing.planName || 'N/A'}</span>
+                    <span class="value">${pricing.planName || pricing.plan || 'N/A'}</span>
                 </div>
                 <div class="detail-row">
                     <span class="label">Confidence:</span>
-                    <span class="value">${(pricing.confidence * 100).toFixed(0)}%</span>
-                    <div class="confidence-bar">
-                        <div class="confidence-fill" style="width: ${(pricing.confidence * 100).toFixed(0)}%"></div>
-                    </div>
+                    <span class="value">${pricing.confidence ? (pricing.confidence * 100).toFixed(0) : pricing.model_accuracy ? (pricing.model_accuracy.insurance_r2 * 100).toFixed(0) : 'N/A'}%</span>
+                    ${pricing.confidence || pricing.model_accuracy ? `<div class="confidence-bar">
+                        <div class="confidence-fill" style="width: ${pricing.confidence ? (pricing.confidence * 100).toFixed(0) : (pricing.model_accuracy.insurance_r2 * 100).toFixed(0)}%"></div>
+                    </div>` : ''}
                 </div>
             </div>
             
-            ${pricing.lineItems && pricing.lineItems.length > 0 ? `
+            ${(pricing.lineItems || pricing.items) && (pricing.lineItems?.length > 0 || pricing.items?.length > 0) ? `
             <div class="line-items">
-                <strong>📋 Procedure Breakdown:</strong>
-                ${pricing.lineItems.map(item => {
-                    const hasRetail = item.retailPrice !== undefined && item.retailPrice > 0;
-                    const retailVsML = hasRetail ? (item.retailPrice - item.totalPayment) : 0;
+                <strong>📋 ${pricing.items ? 'Item-Level' : 'Procedure'} Breakdown:</strong>
+                ${(pricing.lineItems || pricing.items).map(item => {
+                    // Handle both old and new API formats
+                    const itemType = item.item_type || item.procedureCode || 'N/A';
+                    const description = item.description || item.item_type || '';
+                    const retailPrice = item.retail_price || item.retailPrice || 0;
+                    const insurancePays = item.predicted_insurance_benefit || item.insurancePayment || 0;
+                    const patientPays = item.predicted_patient_responsibility || item.patientPayment || 0;
+                    const totalPayment = item.totalPayment || (insurancePays + patientPays);
+                    const hasRetail = retailPrice > 0;
+                    const retailVsML = hasRetail ? (retailPrice - totalPayment) : 0;
                     
                     return `
                     <div class="line-item">
                         <div class="line-item-header">
-                            <span class="procedure-code">${item.procedureCode}</span>
-                            <span class="procedure-desc">${item.description}</span>
+                            <span class="procedure-code">${itemType}</span>
+                            ${description ? `<span class="procedure-desc">${description}</span>` : ''}
                         </div>
                         ${hasRetail ? `
                             <div class="retail-vs-ml">
                                 <div class="retail-row">
                                     <span>Retail Price:</span>
-                                    <span class="retail-amt">$${item.retailPrice.toFixed(2)}</span>
+                                    <span class="retail-amt">$${retailPrice.toFixed(2)}</span>
                                 </div>
                                 <div class="ml-row">
                                     <span>ML Predicted:</span>
-                                    <span class="ml-amt">$${item.totalPayment.toFixed(2)}</span>
+                                    <span class="ml-amt">$${totalPayment.toFixed(2)}</span>
                                 </div>
                                 ${retailVsML > 0 ? `
                                 <div class="savings-row">
@@ -346,26 +470,30 @@ class PricingOverlay {
                             <div class="line-item-pricing">
                                 <div class="line-item-row">
                                     <span>Insurance Pays:</span>
-                                    <span class="ins-amount">$${item.insurancePayment.toFixed(2)}</span>
+                                    <span class="ins-amount">$${insurancePays.toFixed(2)}</span>
                                 </div>
                                 <div class="line-item-row">
                                     <span>Patient Pays:</span>
-                                    <span class="pat-amount">$${item.patientPayment.toFixed(2)}</span>
+                                    <span class="pat-amount">$${patientPays.toFixed(2)}</span>
                                 </div>
+                                ${item.coverage_rate ? `<div class="line-item-row coverage">
+                                    <span>Coverage:</span>
+                                    <span class="coverage-rate">${item.coverage_rate.toFixed(1)}%</span>
+                                </div>` : ''}
                             </div>
                         ` : `
                             <div class="line-item-pricing">
                                 <div class="line-item-row">
                                     <span>Insurance:</span>
-                                    <span class="ins-amount">$${item.insurancePayment.toFixed(2)}</span>
+                                    <span class="ins-amount">$${insurancePays.toFixed(2)}</span>
                                 </div>
                                 <div class="line-item-row">
                                     <span>Patient:</span>
-                                    <span class="pat-amount">$${item.patientPayment.toFixed(2)}</span>
+                                    <span class="pat-amount">$${patientPays.toFixed(2)}</span>
                                 </div>
                                 <div class="line-item-row total">
                                     <span>Total:</span>
-                                    <span class="total-amount">$${item.totalPayment.toFixed(2)}</span>
+                                    <span class="total-amount">$${totalPayment.toFixed(2)}</span>
                                 </div>
                             </div>
                         `}
@@ -480,11 +608,160 @@ class PricingManager {
         this.overlay.create();
         this.overlay.hide();
         
+        // Add manual trigger button for orders that don't call GetOrderPricing (manual/cash orders)
+        this.addManualTriggerButton();
+        
         // Don't get initial pricing - wait for API interception
         // The pricing will be triggered when GetOrderPricing is called
         
         // Watch for changes in the order
         this.watchForChanges();
+    }
+    
+    /**
+     * Add a floating button to manually trigger ML pricing
+     */
+    addManualTriggerButton() {
+        const button = document.createElement('button');
+        button.id = 'ml-manual-trigger';
+        button.innerHTML = '🤖 Get ML Pricing';
+        button.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9998;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        `;
+        
+        button.onmouseover = () => {
+            button.style.transform = 'translateY(-2px)';
+            button.style.boxShadow = '0 6px 20px rgba(102, 126, 234, 0.4)';
+        };
+        
+        button.onmouseout = () => {
+            button.style.transform = 'translateY(0)';
+            button.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+        };
+        
+        button.onclick = async () => {
+            console.log('🚀 Manual ML pricing trigger clicked');
+            button.innerHTML = '⏳ Analyzing...';
+            button.disabled = true;
+            
+            try {
+                // Extract order data from current page
+                const orderData = this.extractor.extractFromPage();
+                console.log('📦 Extracted order data:', orderData);
+                
+                if (orderData && orderData.items && orderData.items.length > 0) {
+                    await this.getPricingFromOrderData(orderData);
+                } else {
+                    alert('❌ No order items found on page. Please make sure you are on an order page with items.');
+                }
+            } catch (error) {
+                console.error('❌ Manual trigger error:', error);
+                alert('Error getting ML pricing: ' + error.message);
+            } finally {
+                button.innerHTML = '🤖 Get ML Pricing';
+                button.disabled = false;
+            }
+        };
+        
+        document.body.appendChild(button);
+        console.log('✅ Manual trigger button added');
+    }
+    
+    /**
+     * Map procedure code to item type
+     */
+    mapProcedureCodeToItemType(procedureCode) {
+        const codeMap = {
+            'V2020': 'Frame',
+            'V2100': 'LensBase',
+            'V2101': 'LensBase',
+            'V2102': 'LensBase',
+            'V2103': 'LensBase',
+            'V2104': 'LensBase',
+            'V2105': 'LensBase',
+            'V2106': 'LensBase',
+            'V2107': 'LensBase',
+            'V2108': 'LensBase',
+            'V2109': 'LensBase',
+            'V2110': 'LensBase',
+            'V2118': 'LensBase',
+            'V2121': 'LensBase',
+            'V2199': 'LensBase',
+            'V2200': 'LensBase',
+            'V2201': 'LensBase',
+            'V2202': 'LensBase',
+            'V2203': 'LensBase',
+            'V2204': 'LensBase',
+            'V2205': 'LensBase',
+            'V2206': 'LensBase',
+            'V2207': 'LensBase',
+            'V2208': 'LensBase',
+            'V2209': 'LensBase',
+            'V2210': 'LensBase',
+            'V2211': 'LensBase',
+            'V2212': 'LensBase',
+            'V2213': 'LensBase',
+            'V2214': 'LensBase',
+            'V2215': 'LensBase',
+            'V2218': 'LensBase',
+            'V2219': 'LensBase',
+            'V2220': 'LensBase',
+            'V2221': 'LensBase',
+            'V2300': 'MaterialAddon',
+            'V2301': 'MaterialAddon',
+            'V2302': 'MaterialAddon',
+            'V2303': 'MaterialAddon',
+            'V2304': 'MaterialAddon',
+            'V2305': 'MaterialAddon',
+            'V2306': 'MaterialAddon',
+            'V2307': 'MaterialAddon',
+            'V2308': 'MaterialAddon',
+            'V2309': 'MaterialAddon',
+            'V2310': 'MaterialAddon',
+            'V2311': 'MaterialAddon',
+            'V2312': 'MaterialAddon',
+            'V2313': 'MaterialAddon',
+            'V2314': 'MaterialAddon',
+            'V2315': 'MaterialAddon',
+            'V2318': 'MaterialAddon',
+            'V2319': 'MaterialAddon',
+            'V2320': 'MaterialAddon',
+            'V2321': 'MaterialAddon',
+            'V2410': 'StyleAddon',
+            'V2430': 'ColorCoatAddon',
+            'V2744': 'ColorCoatAddon',
+            'V2745': 'Coating',
+            'V2750': 'Coating',
+            'V2755': 'Coating',
+            'V2760': 'Coating',
+            'V2761': 'Coating',
+            'V2762': 'Coating',
+            'V2770': 'ExtrasTreatments',
+            'V2780': 'ExtrasTreatments',
+            'V2781': 'ExtrasTreatments',
+            'V2782': 'ExtrasTreatments',
+            'V2783': 'ExtrasTreatments',
+            'V2784': 'ExtrasTreatments',
+            'V2785': 'ExtrasTreatments',
+            'V2786': 'ExtrasTreatments',
+            'V2787': 'ExtrasTreatments',
+            'V2788': 'ExtrasTreatments'
+        };
+        
+        return codeMap[procedureCode] || 'Other';
     }
     
     /**
@@ -502,13 +779,29 @@ class PricingManager {
             this.overlay.show();
             this.overlay.showLoading();
             
+            // Transform to new API format (snake_case for Python API)
+            const apiRequest = {
+                carrier_name: enhancedOrderData.carrierName || 'UNKNOWN',
+                plan_name: enhancedOrderData.planName || 'Unknown',
+                patient_age: 40, // Default
+                patient_sex: 'U',
+                order_url: window.location.href,
+                items: enhancedOrderData.items.map(item => ({
+                    item_type: this.mapProcedureCodeToItemType(item.procedureCode),
+                    retail_price: item.retailPrice || 0,
+                    description: item.description || item.itemName || ''
+                }))
+            };
+            
+            console.log('📤 Sending to API:', apiRequest);
+            
             // Call pricing API with the enhanced order data
-            const response = await fetch(`${API_BASE_URL}/pricing/predict`, {
+            const response = await fetch(`${API_BASE_URL}/predict`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(enhancedOrderData)
+                body: JSON.stringify(apiRequest)
             });
             
             if (!response.ok) {
@@ -567,7 +860,7 @@ class PricingManager {
             this.overlay.showLoading();
             
             // Call pricing API with the intercepted order data
-            const response = await fetch(`${API_BASE_URL}/pricing/predict`, {
+            const response = await fetch(`${API_BASE_URL}/predict`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -597,17 +890,17 @@ class PricingManager {
      */
     async getPricing() {
         try {
-            // Extract order data
-            const orderData = this.extractor.extractOrderData();
+            // Extract order data using new format
+            const orderData = this.extractor.extractFromPage();
             
-            if (!orderData) {
+            if (!orderData || !orderData.items || orderData.items.length === 0) {
                 this.overlay.showError('Unable to extract order data from page');
                 return;
             }
             
             // Call pricing API
             console.log('📡 Requesting pricing from API...');
-            const response = await fetch(`${API_BASE_URL}/pricing/predict`, {
+            const response = await fetch(`${API_BASE_URL}/predict`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -1049,32 +1342,49 @@ window.fetch = async function(...args) {
     return originalFetch.apply(this, args);
 };
 
-// Listen for pricing events from MAIN world interceptor
-window.addEventListener('eyefinity-pricing-response', async (event) => {
-    console.log('📨 Received pricing event from MAIN world:', event.detail);
+// Listen for pricing events from MAIN world interceptor via postMessage
+console.log('🔧 Setting up postMessage listener for eyefinity-pricing-response...');
+window.addEventListener('message', async (event) => {
+    console.log('🔔 Message received in content script:', {
+        origin: event.origin,
+        source: event.source === window ? 'WINDOW' : 'OTHER',
+        type: event.data?.type,
+        hasData: !!event.data
+    });
     
-    const { request, response } = event.detail;
+    // Only process messages from same origin
+    if (event.source !== window) {
+        console.log('⚠️ Ignoring message - source is not window');
+        return;
+    }
     
-    if (response && response.Summary) {
-        const enhancedOrderData = parseEyefinityResponse(response, request);
-        console.log('📊 Enhanced Order Data:', enhancedOrderData);
+    // Check if this is our pricing response
+    if (event.data && event.data.type === 'eyefinity-pricing-response') {
+        console.log('📨 Received pricing message from MAIN world:', event.data);
         
-        // Wait for pricingManager to be ready
-        const waitForManager = setInterval(() => {
-            if (window.pricingManager) {
+        const { request, response } = event.data;
+        
+        if (response && response.Summary) {
+            const enhancedOrderData = parseEyefinityResponse(response, request);
+            console.log('📊 Enhanced Order Data:', enhancedOrderData);
+            
+            // Wait for pricingManager to be ready
+            const waitForManager = setInterval(() => {
+                if (window.pricingManager) {
+                    clearInterval(waitForManager);
+                    console.log('🚀 Triggering ML pricing with Eyefinity data...');
+                    window.pricingManager.getPricingFromEyefinityData(enhancedOrderData, response);
+                }
+            }, 100);
+            
+            // Timeout after 5 seconds
+            setTimeout(() => {
                 clearInterval(waitForManager);
-                console.log('🚀 Triggering ML pricing with Eyefinity data...');
-                window.pricingManager.getPricingFromEyefinityData(enhancedOrderData, response);
-            }
-        }, 100);
-        
-        // Timeout after 5 seconds
-        setTimeout(() => {
-            clearInterval(waitForManager);
-            if (!window.pricingManager) {
-                console.error('❌ pricingManager not ready after 5 seconds');
-            }
-        }, 5000);
+                if (!window.pricingManager) {
+                    console.error('❌ pricingManager not ready after 5 seconds');
+                }
+            }, 5000);
+        }
     }
 });
 
@@ -1100,3 +1410,8 @@ if (document.readyState === 'loading') {
 
 // Make it accessible from console for debugging
 console.log('💡 Claims Assistant loaded. Use window.pricingManager to interact (after DOM ready).');
+
+} catch (error) {
+    console.error('❌ FATAL ERROR loading content script:', error);
+    console.error('❌ Stack:', error.stack);
+}

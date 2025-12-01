@@ -1,0 +1,32 @@
+{
+  "carrier_name": "SUPERIOR VISION SERVICES",
+  "timestamp": "20251126",
+  "total_items": 95356,
+  "unique_claims": 37917,
+  "unique_plans": 12,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-26 11:26:22"
+  },
+  "item_type_distribution": {
+    "LensBase": 27642,
+    "Frame": 26112,
+    "MaterialAddon": 13553,
+    "Coating": 11187,
+    "Other": 8758,
+    "StyleAddon": 3803,
+    "ColorCoatAddon": 3165,
+    "ExtrasTreatments": 1136
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 119.52171871722807,
+    "avg_patient_payment": 37.65809262133479,
+    "avg_retail": 140.33685347539745,
+    "avg_allowed": 101.75791759301984
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 1.0182139834906812,
+    "actual_patient_rate": 0.492968168175554
+  },
+  "file_size_mb": 25.354841232299805
+}

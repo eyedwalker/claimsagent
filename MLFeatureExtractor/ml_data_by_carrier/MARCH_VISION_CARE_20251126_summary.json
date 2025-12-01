@@ -1,0 +1,32 @@
+{
+  "carrier_name": "MARCH VISION CARE",
+  "timestamp": "20251126",
+  "total_items": 97915,
+  "unique_claims": 37358,
+  "unique_plans": 6,
+  "date_range": {
+    "start": "2024-01-02 00:00:00",
+    "end": "2025-07-25 16:24:54"
+  },
+  "item_type_distribution": {
+    "LensBase": 35851,
+    "Frame": 34601,
+    "MaterialAddon": 16532,
+    "Coating": 5140,
+    "ColorCoatAddon": 2252,
+    "StyleAddon": 2183,
+    "Other": 771,
+    "ExtrasTreatments": 585
+  },
+  "avg_payments": {
+    "avg_insurance_payment": 91.28645682479701,
+    "avg_patient_payment": 33.8878007455446,
+    "avg_retail": 98.63406955012,
+    "avg_allowed": 91.64435306132869
+  },
+  "avg_coverage": {
+    "actual_insurance_rate": 2.2782391087601734,
+    "actual_patient_rate": 1.3530634406798008
+  },
+  "file_size_mb": 24.684391975402832
+}
